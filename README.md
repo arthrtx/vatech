@@ -10,7 +10,7 @@ O projecto corre **só local**. Não há versão online (D24 em `docs/DECISIONS.
 
 Precisa de Git, Node e Docker Desktop. Duplo clique em `iniciar-local.bat` na raiz: faz `git pull`, instala as dependências, sobe a API e um MySQL local em Docker, sobe o web e abre http://localhost:3000.
 
-A versão local usa a sua própria base de dados, separada da online. O que se cria no PC não aparece no site e vice-versa.
+A base de dados é local: o que se cria num PC não aparece noutro.
 
 ### Contas de teste (só local)
 
@@ -20,7 +20,7 @@ A versão local usa a sua própria base de dados, separada da online. O que se c
 | Funcionário | `funcionario@teste.com` | `password` |
 | Estagiário | `estagiario@teste.com` | `password` |
 
-Criadas pelo seeder (`database/seeders/DatabaseSeeder.php`) quando a API local arranca.
+Criadas pelo seeder (`backend/database/seeders/DatabaseSeeder.php`) quando a API local arranca.
 
 ### Endereços locais
 
