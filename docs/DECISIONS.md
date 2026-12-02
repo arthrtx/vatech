@@ -295,3 +295,13 @@
 ## D23: Apagar pessoas e pedidos como permissoes delegaveis
 
 Acrescentadas `apagar_pedidos` e `apagar_pessoas` ao catalogo (grupo `gestao`, fora das predefinicoes; admin tem sempre). Apagar pessoa e soft delete (consistente com D-anteriores: historico e pedidos mantidos), nunca o proprio nem um admin. Apagar pedido vale em qualquer estado e pessoa da empresa. A lista de pessoas continua so para admin, logo o botao de apagar pessoa so aparece ao admin ate se abrir essa lista a outros.
+
+## D24: Projecto só local, sem produção online
+
+**Decisao:** a 2026-12-02 o projecto deixa a produção grátis (D8) e passa a correr só local (`iniciar-local.bat`, MySQL em Docker). O Vercel (site), o TiDB Cloud (base de dados) e o Render (API) deixam de ser usados; outra pessoa vai alocar o projecto noutro sítio.
+
+**Estado combinado:** copia (dump) da base de dados de produção guardada fora do repositório antes de apagar o TiDB; serviço do Render suspenso, nao apagado; projecto do Vercel apagado. O workflow `deploy-web.yml` fica só manual (PR #115) e o `render.yaml` mantém-se como ponto de partida.
+
+**Alternativas consideradas:** manter só a base de dados online (a escolha anterior: rejeitada, a API fica sem sentido sem o site e o prazo do plano grátis do TiDB não compensa); apagar tudo sem copia (rejeitada: perdem-se os dados de produção).
+
+**Consequencias:** deixa de haver URL público; os dados de produção só existem na copia, que contém dados pessoais e não pode ir para o git; quem alocar tem de recriar API, site e base de dados (`docs/DEPLOY.md`), reactivar o deploy do site (`push: branches: [main]` e secrets do Vercel) e definir `FRONTEND_URL`, `APP_URL` e `CORS_ALLOWED_ORIGINS` nos novos endereços. Estrutura de pastas: `backend/` e `frontend/` (PR #111).
