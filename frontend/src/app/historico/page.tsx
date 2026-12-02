@@ -1,5 +1,6 @@
 "use client";
 
+import AvisoLimpezaAutomatica from "@/components/AvisoLimpezaAutomatica";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import CampoBusca from "@/components/CampoBusca";
@@ -152,6 +153,7 @@ function Conteudo() {
         <div>
           <h1 className="titulo-bento">Histórico</h1>
           {dados && <p className="mt-1 text-sm text-texto-suave">{total === 1 ? "1 registo" : `${total} registos`}</p>}
+          <div className="mt-1"><AvisoLimpezaAutomatica o="historico" /></div>
         </div>
         <button
           type="button"

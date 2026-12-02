@@ -6,11 +6,11 @@ import { label } from "./ui";
 
 const OPCOES: { valor: Tema; rotulo: string }[] = [
   { valor: "sistema", rotulo: "Igual ao sistema" },
-  { valor: "claro", rotulo: "Tema Joana" },
-  { valor: "escuro", rotulo: "Tema João" },
+  { valor: "claro", rotulo: "Tema claro" },
+  { valor: "escuro", rotulo: "Tema escuro" },
 ];
 
-/** Escolha do tema (Joana = claro, João = escuro, ou o do sistema), para as Definições. */
+/** Escolha do tema (claro, escuro ou o do sistema), para as Definições. */
 export default function EscolhaTema({ id = "tema" }: { id?: string }) {
   const { tema, definir } = useTema();
   return (

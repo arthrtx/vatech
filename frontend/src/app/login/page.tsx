@@ -77,7 +77,7 @@ function Formulario() {
             Enviámos um novo link de confirmação para o seu email.
           </p>
         )}
-        <form onSubmit={enviar} className="flex flex-col gap-4">
+        <form onSubmit={enviar} className="flex flex-col gap-4 [--ds-focus-ring:var(--color-texto)]">
           <div>
             <label htmlFor="email" className={label}>
               Email
