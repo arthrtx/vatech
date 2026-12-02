@@ -343,7 +343,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
           className={`min-w-0 ${aCarregar ? "opacity-60" : ""}`}
           aria-busy={aCarregar}
         >
-          <div className="overflow-x-auto scroll-fino print:overflow-visible">
+          <div className="relative overflow-x-auto scroll-fino print:overflow-visible">
             <table aria-label={`Calendário ${ano}`} className="w-full min-w-[48rem] table-fixed select-none border-collapse text-xs">
               <colgroup>
                 <col className="w-20" />
