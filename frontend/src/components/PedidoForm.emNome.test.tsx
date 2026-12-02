@@ -103,7 +103,7 @@ describe("PedidoForm: em nome de", () => {
     permissoes = COM;
     limitesAdmin = [{ tipo: "ferias", dias_ano: 22, dias_max: 25, transitados: 0, usados: 22 }];
     pessoas.mockResolvedValue(lista);
-    render(<PedidoForm dataInicial="2099-01-05" />);
+    render(<PedidoForm />);
     await waitFor(() => expect(screen.getByText(/dias úteis usados/)).toBeTruthy());
     await escolher("Ana Costa");
     expect(screen.queryByText(/dias úteis usados/)).toBeNull();

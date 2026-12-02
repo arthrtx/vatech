@@ -11,6 +11,7 @@ use App\Services\RegistoAtividade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -71,8 +72,6 @@ class PedidoController extends Controller
         $user = $porOutro
             ? User::where('empresa_id', $autor->empresa_id)->where('estado_conta', 'aprovado')->findOrFail((int) $request->input('user_id'))
             : $autor;
-        $this->garantirLimite($user, $dados);
-
         $sobrepoe = Pedido::where('user_id', $user->id)
             ->whereIn('estado', ['pendente', 'aprovado'])
             ->where('data_inicio', '<=', $dados['data_fim'])
@@ -89,7 +88,11 @@ class PedidoController extends Controller
         if ($porOutro) {
             $licenca = [];
         }
-        $pedido = Pedido::create([...$dados, ...$licenca, 'user_id' => $user->id, 'empresa_id' => $user->empresa_id, 'criado_por' => $autor->id]);
+        $pedido = $this->sobBloqueio($user->id, function () use ($user, $autor, $dados, $licenca) {
+            $this->garantirLimite($user, $dados);
+
+            return Pedido::create([...$dados, ...$licenca, 'urgente' => $dados['urgente'] ?? false, 'user_id' => $user->id, 'empresa_id' => $user->empresa_id, 'criado_por' => $autor->id]);
+        });
 
         RegistoAtividade::registar('pedido', $this->descreverPedido($autor, $pedido, $porOutro ? $user : null), $autor, $porOutro ? $user : null);
 
@@ -127,7 +130,7 @@ class PedidoController extends Controller
     {
         $pedido = $this->pedidoPendenteDoUtilizador($request, $id);
         $dados = Arr::except($request->validated(), 'user_id');
-        $this->garantirLimite($pedido->user ?? abort(404), $dados, $pedido->id);
+        $dono = $pedido->user ?? abort(404);
 
         $sobrepoe = Pedido::where('user_id', $pedido->user_id)
             ->where('id', '!=', $pedido->id)
@@ -136,8 +139,16 @@ class PedidoController extends Controller
             ->where('data_fim', '>=', $dados['data_inicio'])
             ->exists();
 
-        // Campos opcionais em falta limpam-se (ex.: mudar de ausencia para ferias remove o subtipo).
-        $pedido->update([...$dados, 'subtipo' => $dados['subtipo'] ?? null, 'hora_inicio' => $dados['hora_inicio'] ?? null, 'hora_fim' => $dados['hora_fim'] ?? null, 'observacao' => $dados['observacao'] ?? null, 'urgente' => $dados['urgente'] ?? false, 'cor' => $dados['cor'] ?? null]);
+        // Como no store: a licença do próprio não espera aprovação; em nome de outra pessoa fica pendente (D14).
+        $porOutro = $pedido->criado_por !== null && $pedido->criado_por !== $pedido->user_id;
+        $licenca = $dados['tipo'] === 'licenca' && ! $porOutro ? ['estado' => 'aprovado', 'decidido_em' => now()] : [];
+
+        $this->sobBloqueio($dono->id, function () use ($pedido, $dono, $dados, $licenca) {
+            $this->garantirLimite($dono, $dados, $pedido->id);
+            // Campos opcionais em falta limpam-se (ex.: mudar de ausencia para ferias remove o subtipo).
+            // A cor é a excepção: só muda se vier no pedido.
+            $pedido->update([...$dados, ...$licenca, 'subtipo' => $dados['subtipo'] ?? null, 'hora_inicio' => $dados['hora_inicio'] ?? null, 'hora_fim' => $dados['hora_fim'] ?? null, 'observacao' => $dados['observacao'] ?? null, 'urgente' => $dados['urgente'] ?? false]);
+        });
 
         $resposta = ['data' => $pedido->refresh()->load('anexos', 'autor:id,nome')];
         if ($sobrepoe) {
@@ -145,6 +156,16 @@ class PedidoController extends Controller
         }
 
         return response()->json($resposta);
+    }
+
+    /** Transação com a linha da pessoa trancada: dois pedidos em simultâneo não passam ambos o limite. */
+    private function sobBloqueio(int $userId, callable $fazer): mixed
+    {
+        return DB::transaction(function () use ($userId, $fazer) {
+            User::whereKey($userId)->lockForUpdate()->first();
+
+            return $fazer();
+        });
     }
 
     private function garantirLimite($user, array $dados, ?int $excluirId = null): void
@@ -178,6 +199,7 @@ class PedidoController extends Controller
         $pedido = Pedido::where('empresa_id', $user->empresa_id)->where('user_id', $user->id)->findOrFail($id);
 
         abort_if($pedido->tipo !== 'ferias' || $pedido->estado !== 'aprovado', 409, 'Só é possível cancelar férias aprovadas.');
+        abort_if($pedido->data_inicio->format('Y-m-d') <= now('Europe/Lisbon')->toDateString(), 409, 'Não é possível cancelar férias que já começaram.');
 
         $pedido->update(['estado' => 'cancelado']);
         RegistoAtividade::registar('pedido', "{$user->nome} cancelou as férias de {$this->periodo($pedido)}", $user);

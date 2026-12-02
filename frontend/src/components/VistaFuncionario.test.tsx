@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import VistaFuncionario from "./VistaFuncionario";
 import { api, type Pedido, type User } from "@/lib/api";
 
+vi.mock("@/lib/auth", () => ({ useAuth: () => ({ user: { id: 1, papel: "admin" } }) }));
 vi.mock("@/lib/api", async (orig) => {
   const real = await orig<typeof import("@/lib/api")>();
   return { ...real, api: { pedidos: vi.fn(), presencas: vi.fn(), pontes: vi.fn() } };

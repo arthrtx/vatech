@@ -19,13 +19,42 @@ export default function JanelaFormulario({ children, aoFechar, titulo }: { child
 
   useBloquearScroll(true);
 
+  // Em ref: quem chama passa funções novas a cada render e o efeito abaixo não pode voltar a mexer no foco.
+  const fechar = useRef(aoFechar);
+  useEffect(() => {
+    fechar.current = aoFechar;
+  }, [aoFechar]);
+
   useEffect(() => {
     if (!montado) return;
+    const anterior = document.activeElement as HTMLElement | null;
     caixa.current?.focus();
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && aoFechar();
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return fechar.current();
+      const raiz = caixa.current;
+      const foco = document.activeElement;
+      // Foco noutra camada (ex.: pré-visualização de anexo): essa trata do seu Tab.
+      if (e.key !== "Tab" || !raiz || (foco !== document.body && !raiz.contains(foco))) return;
+      const alvos = raiz.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (alvos.length === 0) return;
+      const primeiro = alvos[0];
+      const ultimo = alvos[alvos.length - 1];
+      if (e.shiftKey && (foco === primeiro || foco === raiz || foco === document.body)) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && (foco === ultimo || foco === document.body)) {
+        e.preventDefault();
+        primeiro.focus();
+      }
+    };
     document.addEventListener("keydown", tecla);
-    return () => document.removeEventListener("keydown", tecla);
-  }, [aoFechar, montado]);
+    return () => {
+      document.removeEventListener("keydown", tecla);
+      if (anterior?.isConnected) anterior.focus();
+    };
+  }, [montado]);
 
   if (!montado) return null;
 

@@ -23,6 +23,7 @@ class AgendaController extends Controller
         $ate = CarbonImmutable::parse($request->validated('ate'));
 
         $data = User::where('empresa_id', $request->user()->empresa_id)
+            ->where('estado_conta', 'aprovado')
             ->whereNotNull('data_nascimento')
             ->get(['id', 'nome', 'data_nascimento'])
             ->flatMap(function (User $u) use ($de, $ate) {

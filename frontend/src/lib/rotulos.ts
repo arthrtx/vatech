@@ -18,3 +18,11 @@ export const papeis: Record<"admin" | "funcionario" | "estagiario", string> = {
 /** Nome do tipo personalizado, se houver; senão o papel por extenso. */
 export const rotuloPapel = (u: { papel: keyof typeof papeis; tipo?: { nome: string } | null; tipo_nome?: string | null }) =>
   u.tipo?.nome ?? u.tipo_nome ?? papeis[u.papel];
+
+/** Confirmação depois de criar um pedido: só os pendentes esperam aprovação. */
+export const mensagemEnvio = (p?: { tipo: string; estado: string }) =>
+  p?.estado !== "aprovado"
+    ? "Pedido enviado. Fica pendente até ser aprovado."
+    : p.tipo === "licenca"
+      ? "Licença comunicada. Não precisa de aprovação."
+      : "Marcado e já aprovado.";

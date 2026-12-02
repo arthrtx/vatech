@@ -841,7 +841,7 @@ function Conteudo() {
     <div className="flex flex-col gap-6">
       <h1 className="titulo-bento">Definições</h1>
       {admin && (
-        <div role="tablist" aria-label="Secções das definições" className="flex gap-2">
+        <div role="tablist" aria-label="Secções das definições" className="flex flex-wrap gap-2">
           {(
             [
               ["conta", "Configurações da conta"],

@@ -43,16 +43,37 @@ class HorarioController extends Controller
         $this->validarHorario($dados['entrada'], $dados['saida'], $dados['almoco_inicio'], $dados['almoco_min']);
 
         $empresa = Empresa::findOrFail($request->user()->empresa_id);
-        $empresa->update([
+        $empresa->fill([
             'horario_entrada' => $dados['entrada'],
             'horario_saida' => $dados['saida'],
             'almoco_inicio' => $dados['almoco_inicio'],
             'almoco_minutos' => $dados['almoco_min'],
         ]);
+        $this->validarProprios($empresa);
+        $empresa->save();
 
         RegistoAtividade::registar('definicoes', "{$request->user()->nome} alterou o horário da empresa", $request->user());
 
         return response()->json(['data' => $empresa->horario()]);
+    }
+
+    /** O horário novo da empresa não pode deixar inválido o efectivo de quem tem horário próprio. */
+    private function validarProprios(Empresa $empresa): void
+    {
+        $users = User::where('empresa_id', $empresa->id)->where('estado_conta', 'aprovado')
+            ->where(fn ($q) => $q->whereNotNull('horario_entrada')->orWhereNotNull('horario_saida')
+                ->orWhereNotNull('horario_almoco_inicio')->orWhereNotNull('almoco_minutos'))
+            ->orderBy('nome')->get();
+
+        foreach ($users as $user) {
+            $h = $user->setRelation('empresa', $empresa)->horario();
+            try {
+                $this->validarHorario($h['entrada'], $h['saida'], $h['almoco_inicio'], $h['almoco_min']);
+            } catch (ValidationException $e) {
+                throw ValidationException::withMessages(collect($e->errors())
+                    ->map(fn (array $m) => "O horário próprio de {$user->nome} ficaria inválido: {$m[0]}")->all());
+            }
+        }
     }
 
     public function index(Request $request): JsonResponse

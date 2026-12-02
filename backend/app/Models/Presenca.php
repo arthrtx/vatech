@@ -23,6 +23,32 @@ class Presenca extends Model
         return ['data' => 'date:Y-m-d', 'entrada' => 'datetime', 'saida' => 'datetime', 'atrasada' => 'boolean'];
     }
 
+    private ?bool $primeiroDoDia = null;
+
+    /**
+     * Marca, com 1 consulta, quais destas presenças são o primeiro período do dia da pessoa.
+     *
+     * @param  iterable<Presenca>  $presencas
+     */
+    public static function marcarPrimeiras(iterable $presencas): void
+    {
+        $presencas = collect($presencas);
+        if ($presencas->isEmpty()) {
+            return;
+        }
+        $chave = fn (self $p) => $p->user_id.'|'.$p->data->format('Y-m-d');
+        $primeiras = self::whereIn('user_id', $presencas->pluck('user_id')->unique()->values())
+            ->whereIn('data', $presencas->map(fn (self $p) => $p->getRawOriginal('data') ?? $p->getAttributes()['data'])->unique()->values())
+            ->orderBy('entrada')->orderBy('id')
+            ->get(['id', 'user_id', 'data'])
+            ->unique($chave)
+            ->pluck('id', 'id');
+
+        foreach ($presencas as $p) {
+            $p->primeiroDoDia = $primeiras->has($p->id);
+        }
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -63,12 +89,19 @@ class Presenca extends Model
 
     /**
      * Atraso na chegada, contado desde a hora de entrada do horário. Até TOLERANCIA_MIN depois dessa hora
-     * não há atraso (0); passado esse limite conta o atraso todo. Só conta a chegada da manhã (entrada antes
-     * do almoço): a volta do almoço não é atraso. Sem consultas extra (as listagens carregam o horário).
+     * não há atraso (0); passado esse limite conta o atraso todo. Só conta a chegada da manhã (primeiro período
+     * do dia, com entrada antes do almoço): voltar a entrar não é atraso. As listagens marcam o primeiro
+     * período em lote (marcarPrimeiras), sem uma consulta por linha.
      */
     public function minutosDeAtraso(): int
     {
         if (! $this->user?->empresa) {
+            return 0;
+        }
+        if ($this->primeiroDoDia === null) {
+            self::marcarPrimeiras([$this]);
+        }
+        if (! $this->primeiroDoDia) {
             return 0;
         }
         $h = $this->user->horario();

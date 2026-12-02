@@ -1,9 +1,10 @@
 "use client";
 
 import AvisoLimpezaAutomatica from "@/components/AvisoLimpezaAutomatica";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
+import JanelaFormulario from "@/components/JanelaFormulario";
 import AvisoFerias from "@/components/dashboard/AvisoFerias";
 import ListaPedidos from "@/components/ListaPedidos";
 import PedidoForm from "@/components/PedidoForm";
@@ -56,15 +57,19 @@ function Conteudo() {
 
   // Vindo de uma notificação (?pedido=ID): leva o pedido à vista e destaca-o por instantes.
   const destacado = useSearchParams().get("pedido");
+  // Uma só vez por id: a lista é substituída a cada 15 s.
+  const jaDestacado = useRef<string | null>(null);
   useEffect(() => {
-    if (!destacado || pedidos.length === 0) return;
+    if (!destacado) jaDestacado.current = null;
+    if (!destacado || jaDestacado.current === destacado || pedidos.length === 0) return;
     const el = document.getElementById(`pedido-${destacado}`);
     if (!el) return;
+    jaDestacado.current = destacado;
     el.scrollIntoView({ block: "center", behavior: "smooth" });
     const marca = ["ring-2", "ring-rosa"];
     el.classList.add(...marca);
-    const t = setTimeout(() => el.classList.remove(...marca), 3000);
-    return () => clearTimeout(t);
+    // Sem limpeza no efeito: a atualização periódica cancelava o temporizador e o destaque ficava.
+    setTimeout(() => el.classList.remove(...marca), 3000);
   }, [destacado, pedidos]);
 
   async function decidir(fn: () => Promise<unknown>) {
@@ -77,12 +82,29 @@ function Conteudo() {
     // Recarrega sempre (ex.: 409, o pedido já foi decidido); o erro mostra-se depois, para o carregar() não o limpar.
     await carregar();
     if (falha) setErro(falha);
+    return !falha;
+  }
+
+  async function apagar(p: Pedido) {
+    if (editando?.id === p.id) setEditando(null);
+    try {
+      await api.apagarPedido(p.id);
+      // Sai da lista já; a atualização periódica confirma com o servidor.
+      setPedidos((ps) => ps.filter((x) => x.id !== p.id));
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    }
   }
 
   // Quem aprova vê dois blocos: os seus pedidos e os dos outros. Os restantes só o primeiro.
   const aprova = admin || gestor;
-  const meus = aprova ? pedidos.filter((p) => p.user_id === user?.id) : pedidos;
+  const meus = pedidos.filter((p) => p.user_id === user?.id);
   const equipa = pedidos.filter((p) => p.user_id !== user?.id);
+  const porOutros = temPermissao(user, "pedir_por_outros");
+  // Sem aprovar: o que criou em nome de outras pessoas fica num bloco à parte (D14).
+  const criados = !aprova && porOutros ? equipa : [];
+  const criadoPorMim = (p: Pedido) => porOutros && p.criado_por?.id === user?.id;
+  const meuEmEdicao = editando && editando.user_id === user?.id ? editando : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -95,7 +117,7 @@ function Conteudo() {
           {erro}
         </p>
       )}
-      {!admin && <AvisoFerias />}
+      {!admin && temPermissao(user, "pedir_ferias") && <AvisoFerias />}
       <PedidosSecao
         id="meus"
         titulo="Os meus pedidos"
@@ -135,12 +157,12 @@ function Conteudo() {
             carregando={carregando}
             textoVazio="Ainda não fez nenhum pedido."
             formulario={
-              !podeNovo && !editando ? undefined : editando ? (
+              !podeNovo && !meuEmEdicao ? undefined : meuEmEdicao ? (
                 <PedidoForm
-                  key={editando.id}
-                  pedido={editando}
-                  onCriado={async () => {
-                    setEditando(null);
+                  key={meuEmEdicao.id}
+                  pedido={meuEmEdicao}
+                  onCriado={async (avisos) => {
+                    if (avisos.length === 0) setEditando(null);
                     await carregar();
                   }}
                   onCancelar={() => setEditando(null)}
@@ -154,7 +176,7 @@ function Conteudo() {
                 />
               )
             }
-            formAberto={novoAberto || !!editando}
+            formAberto={novoAberto || !!meuEmEdicao}
             aoAbrirForm={() => {
               setEditando(null);
               setNovoAberto(true);
@@ -172,19 +194,41 @@ function Conteudo() {
                 setErro(mensagemDeErro(e));
               }
             }}
-            onApagar={async (p) => {
-              if (editando?.id === p.id) setEditando(null);
-              try {
-                await api.apagarPedido(p.id);
-                // Sai da lista já; a atualização periódica confirma com o servidor.
-                setPedidos((ps) => ps.filter((x) => x.id !== p.id));
-              } catch (e) {
-                setErro(mensagemDeErro(e));
-              }
-            }}
+            onApagar={apagar}
           />
         )}
       </PedidosSecao>
+      {criados.length > 0 && (
+        <PedidosSecao
+          id="por-outros"
+          titulo="Pedidos que fez por outras pessoas"
+          descricao="Pode editar ou apagar enquanto estão pendentes."
+          pedidos={criados}
+          carregando={carregando}
+        >
+          <ListaPedidos
+            pedidos={criados}
+            carregando={carregando}
+            mostrarPessoa
+            apagarAprovados={temPermissao(user, "apagar_pedidos")}
+            onEditar={(p) => setEditando(p)}
+            onApagar={apagar}
+          />
+        </PedidosSecao>
+      )}
+      {editando && editando.user_id !== user?.id && (
+        <JanelaFormulario titulo="Formulário de pedido" aoFechar={() => setEditando(null)}>
+          <PedidoForm
+            key={editando.id}
+            pedido={editando}
+            onCriado={async (avisos) => {
+              if (avisos.length === 0) setEditando(null);
+              await carregar();
+            }}
+            onCancelar={() => setEditando(null)}
+          />
+        </JanelaFormulario>
+      )}
       {aprova && (
         <PedidosSecao
           id="equipa"
@@ -200,6 +244,8 @@ function Conteudo() {
             textoVazio="Ainda ninguém da equipa fez pedidos."
             onAprovar={(id) => decidir(() => api.aprovar(id))}
             onRecusar={(id, motivo) => decidir(() => api.recusar(id, motivo))}
+            onEditar={(p) => setEditando(p)}
+            podeEditar={criadoPorMim}
             onApagar={
               temPermissao(user, "apagar_pedidos")
                 ? async (p) => {

@@ -113,7 +113,7 @@ describe("Funcionários: convites e contas por autorizar", () => {
     expect(screen.queryByText("Por autorizar")).toBeNull();
   });
 
-  it("cria convite e confirma o envio por email, sem mostrar o link", async () => {
+  it("cria convite e mostra o link do convite para partilhar", async () => {
     vi.mocked(api.funcionarios).mockResolvedValue([]);
     vi.mocked(api.convites.criar).mockResolvedValue(convite);
     render(<FuncionariosPage />);
@@ -122,9 +122,8 @@ describe("Funcionários: convites e contas por autorizar", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "rui@x.pt" } });
     fireEvent.change(screen.getByLabelText("Papel"), { target: { value: "estagiario" } });
     fireEvent.click(screen.getByRole("button", { name: "Criar convite" }));
-    expect(await screen.findByText(/Convite enviado por email para/)).toBeTruthy();
-    expect(screen.queryByLabelText("Link do convite")).toBeNull();
-    expect(screen.queryByText(convite.link)).toBeNull();
+    expect(await screen.findByText(/Convite criado para/)).toBeTruthy();
+    expect((screen.getByLabelText("Link do convite") as HTMLInputElement).value).toBe(convite.link);
     expect(api.convites.criar).toHaveBeenCalledWith({ nome: "Rui", email: "rui@x.pt", papel: "estagiario" });
   });
 
@@ -137,6 +136,7 @@ describe("Funcionários: convites e contas por autorizar", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Reenviar" }));
     await waitFor(() => expect(api.convites.reenviar).toHaveBeenCalledWith(7));
     fireEvent.click(screen.getByRole("button", { name: "Revogar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sim, revogar" }));
     await waitFor(() => expect(api.convites.revogar).toHaveBeenCalledWith(7));
   });
 
@@ -149,6 +149,7 @@ describe("Funcionários: convites e contas por autorizar", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Autorizar" }));
     await waitFor(() => expect(api.aprovarConta).toHaveBeenCalledWith(5));
     fireEvent.click(screen.getByRole("button", { name: "Recusar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sim, recusar" }));
     await waitFor(() => expect(api.recusarConta).toHaveBeenCalledWith(5));
     expect(screen.getAllByText("Eva")).toHaveLength(1);
   });

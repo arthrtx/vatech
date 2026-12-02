@@ -20,6 +20,7 @@ export default function PontesAdmin({ aoAlterar }: { aoAlterar?: () => void }) {
   const [fim, setFim] = useState("");
   const [aConfirmar, setAConfirmar] = useState(false);
   const [aGravar, setAGravar] = useState(false);
+  const [aRemover, setARemover] = useState<number | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const hoje = hojeIso();
 
@@ -176,9 +177,28 @@ export default function PontesAdmin({ aoAlterar }: { aoAlterar?: () => void }) {
                     <span className="min-w-0 truncate">
                       <span className="font-medium">{p.nome}</span> <span className="text-texto-suave">· {periodo(p)}</span>
                     </span>
-                    <button type="button" onClick={() => remover(p)} className={`${botaoPerigo} min-h-9 px-3 py-1`}>
-                      Remover<span className="sr-only"> {p.nome}</span>
-                    </button>
+                    {aRemover === p.id ? (
+                      <span className="flex flex-wrap items-center justify-end gap-2">
+                        <span className="font-medium">Remover esta ponte?</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setARemover(null);
+                            remover(p);
+                          }}
+                          className={`${botaoPerigo} min-h-9 px-3 py-1`}
+                        >
+                          Sim, remover
+                        </button>
+                        <button type="button" onClick={() => setARemover(null)} className={`${botaoSec} min-h-9 px-3 py-1`}>
+                          Voltar
+                        </button>
+                      </span>
+                    ) : (
+                      <button type="button" onClick={() => setARemover(p.id)} className={`${botaoPerigo} min-h-9 px-3 py-1`}>
+                        Remover<span className="sr-only"> {p.nome}</span>
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

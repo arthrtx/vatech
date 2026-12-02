@@ -16,7 +16,7 @@ const hora = (iso: string) => {
 };
 
 /** Sino da barra de topo: avisa de pedidos novos (admin) ou decididos (funcionário), com histórico. */
-export default function Notificacoes({ user, className }: { user: Pick<User, "id" | "papel">; className: string }) {
+export default function Notificacoes({ user, className }: { user: Pick<User, "id" | "papel" | "permissoes">; className: string }) {
   const router = useRouter();
   const [estado, setEstado] = useState<EstadoNotificacoes>({ snapshot: null, itens: [] });
   const [aberto, setAberto] = useState(false);

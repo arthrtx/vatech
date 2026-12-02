@@ -70,6 +70,7 @@ export default function Seletor({ id, valor, opcoes, onChange, className = "", i
   function teclado(e: React.KeyboardEvent) {
     if (e.key === "Escape" && aberto) {
       e.preventDefault();
+      e.stopPropagation(); // fecha só a lista, não a janela por baixo
       setAberto(false);
       botao.current?.focus();
       return;

@@ -1,4 +1,5 @@
 import type { EstadoPedido, Pedido, User } from "./api";
+import { temPermissao } from "./permissoes";
 import { tipos } from "./rotulos";
 
 export interface Notificacao {
@@ -26,12 +27,12 @@ const periodo = (p: Pedido) => (p.data_inicio === p.data_fim ? dm(p.data_inicio)
 
 /**
  * Compara os pedidos atuais com a leitura anterior.
- * Admin: pedidos pendentes novos de outras pessoas. Funcionário: os seus pedidos que passaram a aprovado/recusado.
+ * Quem aprova: pedidos pendentes novos de outras pessoas. Não-admin: os seus pedidos que passaram a aprovado/recusado.
  */
 export function detetar(
   anterior: EstadoNotificacoes,
   pedidos: Pedido[],
-  user: Pick<User, "id" | "papel">,
+  user: Pick<User, "id" | "papel" | "permissoes">,
   agora: Date = new Date(),
 ): EstadoNotificacoes {
   const snapshot: Snapshot = Object.fromEntries(pedidos.map((p) => [p.id, p.estado]));
@@ -42,8 +43,8 @@ export function detetar(
   for (const p of pedidos) {
     const antes = anterior.snapshot[p.id];
     const href = `/?pedido=${p.id}`;
-    if (user.papel === "admin") {
-      if (antes === undefined && p.estado === "pendente" && p.user_id !== user.id) {
+    if (p.user_id !== user.id) {
+      if (temPermissao(user, "aprovar_pedidos") && antes === undefined && p.estado === "pendente") {
         novas.push({
           id: `${p.id}-novo`,
           texto: `${p.user?.nome ?? "Um funcionário"} pediu ${tipos[p.tipo].toLowerCase()} (${periodo(p)})`,
@@ -52,7 +53,7 @@ export function detetar(
           href,
         });
       }
-    } else if (antes === "pendente" && p.estado !== "pendente" && p.estado !== "cancelado") {
+    } else if (user.papel !== "admin" && antes === "pendente" && p.estado !== "pendente" && p.estado !== "cancelado") {
       const decisao = p.estado === "aprovado" ? "aprovado" : "recusado";
       novas.push({
         id: `${p.id}-${decisao}`,

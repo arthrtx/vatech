@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import AvisoLicencas from "./AvisoLicencas";
+import { botaoSec } from "./ui";
 import type { Papel } from "@/lib/api";
 import { temPermissao, type Permissao } from "@/lib/permissoes";
 import { primeiroNome } from "@/lib/saudacao";
@@ -56,7 +57,7 @@ export default function AppShell({
   /** Em ecrã grande (lg+) a página cabe na janela, sem scroll; o conteúdo gere o próprio espaço. */
   ecraInteiro?: boolean;
 }) {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, semLigacao, tentarDeNovo } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [pesquisaAberta, setPesquisaAberta] = useState(false);
@@ -85,10 +86,21 @@ export default function AppShell({
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || (!user && semLigacao)) return;
     if (!user) router.replace("/login");
     else if (semAcesso) router.replace("/");
-  }, [loading, user, semAcesso, router]);
+  }, [loading, user, semLigacao, semAcesso, router]);
+
+  if (!loading && !user && semLigacao) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3 p-6 text-text-1">
+        <p>Não foi possível contactar o servidor.</p>
+        <button type="button" onClick={tentarDeNovo} className={botaoSec}>
+          Tentar de novo
+        </button>
+      </div>
+    );
+  }
 
   if (loading || !user || semAcesso) {
     return <p className="p-6 text-text-2">A carregar...</p>;
@@ -227,9 +239,9 @@ export default function AppShell({
             }
           >
             {pagina && IconePagina && (
-              <p className="flex shrink-0 items-center gap-2 text-md font-semibold text-text-1">
-                <IconePagina className="size-5 shrink-0 text-text-2" />
-                <span>{pagina.texto}</span>
+              <p className="flex min-w-0 items-center gap-2 text-md font-semibold text-text-1">
+                <IconePagina className="hidden size-5 shrink-0 text-text-2 sm:block" />
+                <span className="truncate">{pagina.texto}</span>
               </p>
             )}
             {agora && (

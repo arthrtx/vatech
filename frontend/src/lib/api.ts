@@ -35,6 +35,10 @@ export interface TextoConvite {
   predefinido: boolean;
 }
 
+/** A API devolve em `predefinido` o próprio texto predefinido. */
+type TextoConviteApi = { texto: string; predefinido: string };
+const lerTextoConvite = (r: TextoConviteApi): TextoConvite => ({ texto: r.texto, predefinido: r.texto === r.predefinido });
+
 export type GrupoPermissao = "dia_a_dia" | "gestao";
 export type PapelComPermissoes = "funcionario" | "estagiario";
 
@@ -563,9 +567,9 @@ export const api = {
     (await request<{ data: User }>("PUT", `/funcionarios/${id}/estagio`, b)).data,
   estagios: async (de: string, ate: string) =>
     (await request<{ data: Estagio[] }>("GET", `/estagios?de=${de}&ate=${ate}`)).data,
-  textoConvite: async () => (await request<{ data: TextoConvite }>("GET", "/definicoes/convite")).data,
+  textoConvite: async () => lerTextoConvite((await request<{ data: TextoConviteApi }>("GET", "/definicoes/convite")).data),
   guardarTextoConvite: async (texto: string | null) =>
-    (await request<{ data: TextoConvite }>("PUT", "/definicoes/convite", { texto })).data,
+    lerTextoConvite((await request<{ data: TextoConviteApi }>("PUT", "/definicoes/convite", { texto })).data),
   apagarPedido: (id: number) => request<void>("DELETE", `/pedidos/${id}`),
   apagarFuncionario: (id: number) => request<void>("DELETE", `/funcionarios/${id}`),
   cancelarPedido: (id: number) => request<{ data: Pedido }>("POST", `/pedidos/${id}/cancelar`),

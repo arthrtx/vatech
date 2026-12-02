@@ -6,7 +6,7 @@ import { api, type Papel, type Pedido, type PedidoAgenda } from "@/lib/api";
 let papel: Papel = "admin";
 vi.mock("@/components/AppShell", () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/lib/auth", () => ({
-  useAuth: () => ({ user: { id: 1, nome: "Marta Sousa", email: "m@x.pt", papel, empresa_id: 1 } }),
+  useAuth: () => ({ user: { id: 1, nome: "Marta Sousa", email: "m@x.pt", papel, permissoes: ["pedir_ferias"], empresa_id: 1 } }),
 }));
 vi.mock("@/lib/api", async (orig) => {
   const real = await orig<typeof import("@/lib/api")>();

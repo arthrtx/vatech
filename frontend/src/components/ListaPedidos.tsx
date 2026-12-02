@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { Pedido } from "@/lib/api";
+import { hojeIso } from "@/lib/agenda";
 import { filtrar } from "@/lib/busca";
 import { estados, subtipos, tipos } from "@/lib/rotulos";
 import { aplicarFiltrosPedidos, contarAtivos, filtrosVazios } from "@/lib/filtros";
@@ -32,6 +33,8 @@ interface Props {
   onCancelar?: (p: Pedido) => Promise<void> | void;
   /** Admin na sua própria lista: pode apagar o que marcou, mesmo já aprovado. */
   apagarAprovados?: boolean;
+  /** Pedidos de outras pessoas sem os poder aprovar: mostra o nome, só os nomes dos anexos e não cancela licenças. */
+  mostrarPessoa?: boolean;
   /** Texto do estado vazio (sem nenhum pedido). */
   textoVazio?: string;
 }
@@ -40,7 +43,7 @@ const botaoAcao = `${botaoSec} min-h-9 px-3 py-1`;
 const botaoApagar = `${botaoPerigo} min-h-9 px-3 py-1`;
 
 /** Pesquisa e filtros em cima, a lista por baixo; com `formulario`, o botão "Novo pedido" abre-o numa janela. */
-export default function ListaPedidos({ pedidos, carregando = false, formulario, formAberto = false, aoAbrirForm, aoFecharForm, onEditar, onApagar, onCancelar, apagarAprovados = false, textoVazio = "Ainda não há pedidos." }: Props) {
+export default function ListaPedidos({ pedidos, carregando = false, formulario, formAberto = false, aoAbrirForm, aoFecharForm, onEditar, onApagar, onCancelar, apagarAprovados = false, mostrarPessoa = false, textoVazio = "Ainda não há pedidos." }: Props) {
   const [aCancelar, setACancelar] = useState<number | null>(null);
   const [aApagar, setAApagar] = useState<number | null>(null);
   const [busca, setBusca] = useState("");
@@ -111,6 +114,7 @@ export default function ListaPedidos({ pedidos, carregando = false, formulario, 
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                   <p className="min-w-0 text-base font-semibold">
                     {p.urgente && <PontoUrgente />}
+                    {mostrarPessoa && `${p.user?.nome ?? `Utilizador ${p.user_id}`} · `}
                     {tipos[p.tipo]}
                     {p.subtipo ? ` (${subtipos[p.subtipo]})` : ""}
                   </p>
@@ -119,13 +123,13 @@ export default function ListaPedidos({ pedidos, carregando = false, formulario, 
                 {p.criado_por && <p className="text-sm text-texto-suave">Criado por {p.criado_por.nome}</p>}
                 <PedidosDatas pedido={p} />
                 {p.observacao && <p className="break-words text-sm">{p.observacao}</p>}
-                <AnexosDoPedido pedidoId={p.id} anexos={p.anexos} />
+                <AnexosDoPedido pedidoId={p.id} anexos={p.anexos} soNomes={mostrarPessoa} />
                 {p.estado === "recusado" && p.motivo_recusa && (
                   <p className="break-words rounded-cartao bg-rosa-suave px-3 py-2 text-sm">Motivo da recusa: {p.motivo_recusa}</p>
                 )}
                 <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-linha pt-4">
                   <SimulacaoLigacao pedido={p} />
-                  {onCancelar && p.tipo === "ferias" && p.estado === "aprovado" &&
+                  {onCancelar && p.tipo === "ferias" && p.estado === "aprovado" && p.data_inicio > hojeIso() &&
                     (aCancelar === p.id ? (
                       <>
                         <span className="text-sm font-medium">Apagar estas férias?</span>
@@ -148,7 +152,10 @@ export default function ListaPedidos({ pedidos, carregando = false, formulario, 
                         Apagar
                       </button>
                     ))}
-                  {(p.estado === "pendente" ? onEditar || onApagar : apagarAprovados && onApagar) &&
+                  {(p.estado === "pendente"
+                    ? onEditar || onApagar
+                    : // A licença própria que ainda não começou também se pode apagar.
+                      (apagarAprovados || (!mostrarPessoa && p.tipo === "licenca" && p.estado === "aprovado" && p.data_inicio >= hojeIso())) && onApagar) &&
                     (aApagar === p.id ? (
                       <>
                         <span className="text-sm font-medium">Apagar este pedido?</span>

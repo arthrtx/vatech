@@ -9,12 +9,15 @@ import { botao, botaoPerigo, botaoSec, erro as erroCls, input, label } from "./u
 /** Convites (criar, reenviar, revogar) e contas por autorizar. `onDecidida` recarrega a lista de pessoas. */
 export default function ConvitesAdmin({
   pendentes,
+  recusadas = [],
   onDecidida,
   aberto: abertoExt,
   onAberto,
   podeDefinirCargo = false,
 }: {
   pendentes: User[];
+  /** Contas recusadas: podem voltar a ser autorizadas ou ser apagadas. */
+  recusadas?: User[];
   onDecidida: () => void;
   podeDefinirCargo?: boolean;
   /** Se vier, o formulário é controlado de fora e o botão «Convidar funcionário» vive no cabeçalho da página. */
@@ -39,6 +42,9 @@ export default function ConvitesAdmin({
   const [tipos, setTipos] = useState<TipoPessoa[]>([]);
   const [enviando, setEnviando] = useState(false);
   const [novo, setNovo] = useState<Convite | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  // Acção à espera de confirmação: «revogar-<id>», «recusar-<id>» ou «apagar-<id>».
+  const [aConfirmar, setAConfirmar] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -84,6 +90,7 @@ export default function ConvitesAdmin({
       const base = papel.startsWith("t") ? { nome, email, tipo_id: Number(papel.slice(1)) } : { nome, email, papel: papel as Convite["papel"] };
       const c = await api.convites.criar(podeDefinirCargo && cargo ? { ...base, cargo } : base);
       setNovo(c);
+      setCopiado(false);
       setNome("");
       setEmail("");
       setCargo("");
@@ -96,9 +103,45 @@ export default function ConvitesAdmin({
     }
   }
 
+  async function copiar(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiado(true);
+    } catch {
+      // Sem acesso à área de transferência: o campo fica selecionado para copiar à mão.
+      document.querySelector<HTMLInputElement>("#convite-link")?.select();
+    }
+  }
+
+  function confirmacao(chave: string, rotulo: string, pergunta: string, fn: () => void) {
+    return aConfirmar === chave ? (
+      <>
+        <span className="text-sm font-medium">{pergunta}</span>
+        <button
+          type="button"
+          className={botaoPerigo}
+          onClick={() => {
+            setAConfirmar(null);
+            fn();
+          }}
+        >
+          Sim, {rotulo.toLowerCase()}
+        </button>
+        <button type="button" className={botaoSec} onClick={() => setAConfirmar(null)}>
+          Voltar
+        </button>
+      </>
+    ) : (
+      <button type="button" className={botaoPerigo} onClick={() => setAConfirmar(chave)}>
+        {rotulo}
+      </button>
+    );
+  }
+
   const reenviar = (c: Convite) =>
     acao(async () => {
       setNovo(await api.convites.reenviar(c.id));
+      setCopiado(false);
     }, carregar);
 
   return (
@@ -184,9 +227,20 @@ export default function ConvitesAdmin({
         </form>
       )}
       {novo && (
-        <p role="status" className="rounded-controlo border border-linha-forte bg-primaria-suave p-3 text-sm text-texto">
-          Convite enviado por email para <strong>{novo.email}</strong>. Válido até {formatarData(novo.expira_em)}.
-        </p>
+        <div role="status" className="flex flex-col gap-2 rounded-controlo border border-linha-forte bg-primaria-suave p-3 text-sm text-texto">
+          <p>
+            Convite criado para <strong>{novo.email}</strong>. Válido até {formatarData(novo.expira_em)}. Partilhe o link com a pessoa.
+          </p>
+          <label htmlFor="convite-link" className={label}>
+            Link do convite
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <input id="convite-link" readOnly className={`${input} min-w-0 flex-1`} value={novo.link} onFocus={(e) => e.target.select()} />
+            <button type="button" className={botaoSec} onClick={() => copiar(novo.link)}>
+              {copiado ? "Copiado" : "Copiar link"}
+            </button>
+          </div>
+        </div>
       )}
 
       {pendentes.length > 0 && (
@@ -207,9 +261,32 @@ export default function ConvitesAdmin({
                   <button type="button" className={botao} onClick={() => acao(() => api.aprovarConta(u.id), onDecidida)}>
                     Autorizar
                   </button>
-                  <button type="button" className={botaoPerigo} onClick={() => acao(() => api.recusarConta(u.id), onDecidida)}>
-                    Recusar
+                  {confirmacao(`recusar-${u.id}`, "Recusar", "Recusar esta conta?", () => acao(() => api.recusarConta(u.id), onDecidida))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {recusadas.length > 0 && (
+        <div className="flex flex-col gap-3" role="group" aria-labelledby="sec-recusadas">
+          <h2 id="sec-recusadas" className="text-lg font-semibold">
+            Contas recusadas <span className="font-normal text-texto-suave">({recusadas.length})</span>
+          </h2>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {recusadas.map((u) => (
+              <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 rounded-cartao border border-linha bg-painel p-4">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-texto">{u.nome}</p>
+                  <p className="truncate text-sm text-texto-suave">
+                    ID {u.id} · {u.email} · {rotuloPapel(u)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" className={botao} onClick={() => acao(() => api.aprovarConta(u.id), onDecidida)}>
+                    Autorizar
                   </button>
+                  {confirmacao(`apagar-${u.id}`, "Apagar", `Apagar a conta de ${u.nome}?`, () => acao(() => api.apagarFuncionario(u.id), onDecidida))}
                 </div>
               </li>
             ))}
@@ -235,9 +312,7 @@ export default function ConvitesAdmin({
                 <button type="button" className={botaoSec} onClick={() => reenviar(c)}>
                   Reenviar
                 </button>
-                <button type="button" className={botaoPerigo} onClick={() => acao(() => api.convites.revogar(c.id), carregar)}>
-                  Revogar
-                </button>
+                {confirmacao(`revogar-${c.id}`, "Revogar", "Revogar este convite?", () => acao(() => api.convites.revogar(c.id), carregar))}
               </div>
             </li>
           ))}

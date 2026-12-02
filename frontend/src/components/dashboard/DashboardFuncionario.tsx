@@ -25,7 +25,8 @@ const nDias = (n: number) => `${n} ${n === 1 ? "dia" : "dias"}`;
 
 export default function DashboardFuncionario({ user }: { user: User }) {
   const [hoje] = useState(() => hojeIso());
-  const pedidos = useFonte(useCallback(() => api.pedidos(), []));
+  // Quem aprova ou pede por outros recebe também pedidos alheios: aqui só os seus.
+  const pedidos = useFonte(useCallback(async () => (await api.pedidos()).filter((p) => p.user_id === user.id), [user.id]));
 
   const n = pedidos.dados ? contarPorEstado(pedidos.dados) : null;
 
@@ -59,7 +60,7 @@ export default function DashboardFuncionario({ user }: { user: User }) {
         }
       />
       {temPermissao(user, "marcar_presenca") && <CartaoPresenca />}
-      <AvisoFerias comTransitadas />
+      {temPermissao(user, "pedir_ferias") && <AvisoFerias comTransitadas />}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <CalendarioMes hoje={hoje} />

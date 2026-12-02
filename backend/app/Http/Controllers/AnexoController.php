@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pedido;
+use App\Support\TipoFicheiro;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,10 +18,16 @@ class AnexoController extends Controller
 
     public const TIPOS = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'];
 
-    /** O funcionario junta ficheiros a um pedido seu enquanto esta pendente. */
+    /** Minutos, desde a aprovação, para juntar ficheiros a um pedido que nasce aprovado. */
+    public const JANELA_APROVADO_MIN = 15;
+
+    /**
+     * Junta ficheiros a um pedido pendente (dono, ou autor com pedir_por_outros) ou acabado de ficar aprovado
+     * (licença, ou pedido do próprio admin).
+     */
     public function store(Request $request, int $id): JsonResponse
     {
-        $pedido = $this->pedidoPendenteDoUtilizador($request, $id);
+        $pedido = $this->pedidoParaAnexar($request, $id);
 
         $request->validate([
             'anexos' => ['required', 'array', 'min:1'],
@@ -44,7 +51,7 @@ class AnexoController extends Controller
             $criados[] = DB::transaction(function () use ($pedido, $f) {
                 $anexo = $pedido->anexos()->create([
                     'nome' => $f->getClientOriginalName(),
-                    'mime' => $f->getClientMimeType(),
+                    'mime' => TipoFicheiro::seguro($f->getMimeType()),
                     'tamanho' => $f->getSize(),
                 ]);
                 $anexo->conteudo()->create(['conteudo' => $f->get()]);
@@ -80,7 +87,30 @@ class AnexoController extends Controller
         // Anexos antigos cujo ficheiro se perdeu com o disco: sem bytes, 404.
         abort_unless($conteudo, 404);
 
-        return response()->streamDownload(fn () => print ($conteudo->conteudo), $anexo->nome, ['Content-Type' => $anexo->mime]);
+        // O tipo sai dos bytes: registos antigos guardaram o que o cliente declarou.
+        return response()->streamDownload(fn () => print ($conteudo->conteudo), $anexo->nome, [
+            'Content-Type' => TipoFicheiro::dosBytes($conteudo->conteudo),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function pedidoParaAnexar(Request $request, int $id): Pedido
+    {
+        $user = $request->user();
+        // 404 para pedidos alheios ou de outra empresa (nao revela existencia).
+        $pedido = Pedido::where('empresa_id', $user->empresa_id)
+            ->where(fn ($q) => $q->where('user_id', $user->id)->when(
+                $user->temPermissao('pedir_por_outros'),
+                fn ($q) => $q->orWhere('criado_por', $user->id),
+            ))->findOrFail($id);
+
+        // Aprovado sem decisão de terceiros: licença automática ou o admin no seu próprio pedido.
+        $nasceuAprovado = $pedido->estado === 'aprovado'
+            && ($pedido->decidido_por === $pedido->user_id || ($pedido->tipo === 'licenca' && $pedido->decidido_por === null))
+            && $pedido->decidido_em?->greaterThanOrEqualTo(now()->subMinutes(self::JANELA_APROVADO_MIN));
+        abort_if($pedido->estado !== 'pendente' && ! $nasceuAprovado, 409, 'Só é possível alterar pedidos pendentes.');
+
+        return $pedido;
     }
 
     private function pedidoPendenteDoUtilizador(Request $request, int $id): Pedido

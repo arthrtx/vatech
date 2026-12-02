@@ -38,7 +38,7 @@ import JanelaFormulario from "./JanelaFormulario";
 import NovaMarcacao from "./NovaMarcacao";
 import PainelFiltros from "./PainelFiltros";
 import PedidoForm from "./PedidoForm";
-import { useBloquearScroll } from "@/lib/bloquearScroll";
+import { mensagemEnvio } from "@/lib/rotulos";
 import Seletor from "./Seletor";
 
 const botaoSeta =
@@ -131,9 +131,8 @@ export default function Agenda({
   const semFerias = !temPermissao(utilizador, "pedir_ferias");
   const podeComp = temPermissao(utilizador, "criar_compromissos");
   const [novo, setNovo] = useState<{ data: string } | null>(null);
-  const [enviado, setEnviado] = useState(false);
+  const [enviado, setEnviado] = useState<string | null>(null);
   const [novoComp, setNovoComp] = useState<{ data: string } | null>(null);
-  useBloquearScroll(!!novo);
   const [erroComp, setErroComp] = useState<string | null>(null);
   const [mes, setMes] = useState(() => mesDe(hoje));
   useEffect(() => {
@@ -248,7 +247,7 @@ export default function Agenda({
       >
         {enviado && (
           <p role="status" className="rounded-controlo bg-primaria-suave px-3 py-2 text-sm text-texto">
-            Pedido enviado. Fica pendente até ser aprovado.
+            {enviado}
           </p>
         )}
 
@@ -680,18 +679,8 @@ export default function Agenda({
       </div>
 
       {novo && (
-        <div
-          className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto scroll-fino bg-barra/50 p-4 pt-16"
-          onClick={() => setNovo(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="novo-pedido"
-            className="relative w-full max-w-lg rounded-cartao bg-painel p-6 shadow-suave"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === "Escape" && setNovo(null)}
-          >
+        <JanelaFormulario titulo="Novo pedido" aoFechar={() => setNovo(null)}>
+          <div className="relative mx-auto w-full max-w-lg rounded-cartao bg-painel p-6 shadow-suave">
             <button type="button" className={`${botaoSec} absolute right-4 top-4`} onClick={() => setNovo(null)}>
               Fechar
             </button>
@@ -699,16 +688,16 @@ export default function Agenda({
               key={novo.data}
               dataInicial={novo.data}
               className="flex flex-col gap-4"
-              onCriado={(avisos) => {
+              onCriado={(avisos, pedido) => {
                 aoCriar?.();
                 if (avisos.length === 0) {
                   setNovo(null);
-                  setEnviado(true);
+                  setEnviado(mensagemEnvio(pedido));
                 }
               }}
             />
           </div>
-        </div>
+        </JanelaFormulario>
       )}
       {novoComp && (
         <JanelaFormulario titulo="Marcar na agenda" aoFechar={() => setNovoComp(null)}>

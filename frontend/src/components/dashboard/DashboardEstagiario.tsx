@@ -134,7 +134,7 @@ export function CartaoPresenca() {
       </>
     );
     rodape = (
-      <CardFooter padding="compact">
+      <CardFooter padding="compact" className="pb-5">
         <Button
           ref={botaoRef}
           size="lg"

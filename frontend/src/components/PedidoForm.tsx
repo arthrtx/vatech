@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { api, mensagemDeErro, type Anexo, type Limite, type Pedido, type PessoaPedido, type SubtipoPedido, type TipoPedido } from "@/lib/api";
+import { api, mensagemDeErro, type Anexo, type Limite, type Pedido, type PessoaPedido, type Ponte, type SubtipoPedido, type TipoPedido } from "@/lib/api";
 import { hojeIso } from "@/lib/agenda";
 import CampoHora from "./CampoHora";
 import { tipos } from "@/lib/rotulos";
@@ -30,8 +30,11 @@ export default function PedidoForm({
   dataInicial = "",
   className = `flex max-w-xl flex-col gap-3 p-5 ${vidro} has-[[role=dialog]]:relative has-[[role=dialog]]:z-20`,
 }: {
-  /** Chamado depois de criar (ou, em modo de edição, de guardar) o pedido. */
-  onCriado?: (avisos: string[]) => void;
+  /**
+   * Chamado depois de criar (ou, em modo de edição, de guardar) o pedido. `avisos` inclui a falha dos anexos:
+   * com avisos, quem chama mantém o formulário aberto.
+   */
+  onCriado?: (avisos: string[], pedido?: Pedido) => void;
   /** Se existir, o formulário edita este pedido em vez de criar um novo. */
   pedido?: Pedido;
   /** Botão "Cancelar" (modo de edição). */
@@ -81,17 +84,50 @@ export default function PedidoForm({
     };
   }, []);
 
-  // GET /limites só devolve o saldo de quem está autenticado: com outra pessoa escolhida
-  // não há saldo local fiável, a validação fica toda no servidor.
-  const limite = emNomeDe ? undefined : limites.find((l) => l.tipo === tipo);
   const ano = hoje.slice(0, 4);
+  // GET /limites só devolve o saldo de quem está autenticado e do ano corrente: para outra pessoa ou
+  // outro ano não há saldo local fiável, a validação fica toda no servidor.
+  const alheio = !!emNomeDe || (!!pedido && pedido.user_id !== user?.id);
+  const outroAno = !!inicio && inicio.slice(0, 4) !== ano;
+  const limite = alheio || outroAno ? undefined : limites.find((l) => l.tipo === tipo);
   useFeriadosDoAno(Number(ano), Number((inicio || hoje).slice(0, 4)), Number((fim || hoje).slice(0, 4)));
+  // As pontes (só funcionários) já vêm somadas em «usados» (D21): os seus dias não contam outra vez.
+  const [pontes, setPontes] = useState<Ponte[]>([]);
+  const comPontes = user?.papel === "funcionario";
+  useEffect(() => {
+    if (!comPontes) return;
+    let ativo = true;
+    Promise.resolve()
+      .then(() => api.pontes())
+      .then((r) => ativo && setPontes(r))
+      .catch(() => {
+        // Sem pontes, o saldo local fica mais apertado; a validação final é do servidor.
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [comPontes]);
+  /** Dias úteis do intervalo, no ano corrente, que ainda não pesam no saldo. */
+  function diasNovos(de: string, ate: string) {
+    const a = de > `${ano}-01-01` ? de : `${ano}-01-01`;
+    const b = ate < `${ano}-12-31` ? ate : `${ano}-12-31`;
+    if (b < a) return 0;
+    const emPonte =
+      tipo === "ferias"
+        ? pontes.reduce((s, p) => {
+            const i = p.data_inicio > a ? p.data_inicio : a;
+            const f = p.data_fim < b ? p.data_fim : b;
+            return f < i ? s : s + diasUteis(i, f);
+          }, 0)
+        : 0;
+    return Math.max(0, diasUteis(a, b) - emPonte);
+  }
   // Ao editar um pedido do mesmo tipo, os seus dias já estão em «usados».
-  const proprios = pedido && pedido.tipo === tipo && pedido.estado !== "recusado" ? diasUteis(pedido.data_inicio, pedido.data_fim) : 0;
+  const proprios = pedido && pedido.tipo === tipo && pedido.estado !== "recusado" ? diasNovos(pedido.data_inicio, pedido.data_fim) : 0;
   const usados = limite ? Math.max(0, limite.usados - proprios) : 0;
   const total = limite?.dias_ano != null ? limite.dias_ano + limite.transitados : null;
   const restam = total !== null ? Math.max(0, total - usados) : null;
-  const diasPedidos = inicio && fim && fim >= inicio ? diasUteis(inicio, fim) : 0;
+  const diasPedidos = inicio && fim && fim >= inicio ? diasNovos(inicio, fim) : 0;
   // Férias: pode pedir até dias_max (25); os dias acima de dias_ano (22) são excedente.
   const maximo = limite?.dias_max != null ? limite.dias_max + limite.transitados : total;
   const restamMax = maximo !== null ? Math.max(0, maximo - usados) : null;
@@ -157,8 +193,10 @@ export default function PedidoForm({
         setUrgente(false);
         setGuardados([]);
       }
-      if (falhaAnexos) setErro(`${falhaAnexos}${edicao ? "" : " Edite o pedido para os juntar."}`);
-      onCriado?.(r.avisos ?? []);
+      // Só um pedido pendente se pode editar.
+      if (falhaAnexos && !edicao && r.data.estado === "pendente") falhaAnexos += " Edite o pedido para os juntar.";
+      if (falhaAnexos) setErro(falhaAnexos);
+      onCriado?.([...(r.avisos ?? []), ...(falhaAnexos ? [falhaAnexos] : [])], r.data);
     } catch (err) {
       setErro(mensagemDeErro(err));
     } finally {
@@ -272,7 +310,7 @@ export default function PedidoForm({
       </div>
       {excede && (
         <p role="alert" className={erroCls}>
-          Este pedido tem {diasPedidos} dias úteis e só restam {restamMax} de {tipos[tipo].toLowerCase()} em {ano}
+          Este pedido tem {diasPedidos} dias úteis{limite?.pontes ? " além das pontes" : ""} e só restam {restamMax} de {tipos[tipo].toLowerCase()} em {ano}
           {maximo !== total ? ` (máximo de ${maximo})` : ""}.
         </p>
       )}
@@ -331,15 +369,20 @@ export default function PedidoForm({
         novos={novos}
         onNovos={setNovos}
         guardados={guardados}
-        onRemoverGuardado={async (a) => {
-          if (!pedido) return;
-          try {
-            await api.apagarAnexo(pedido.id, a.id);
-            setGuardados((g) => g.filter((x) => x.id !== a.id));
-          } catch (err) {
-            setErro(mensagemDeErro(err));
-          }
-        }}
+        // Só o dono remove anexos (D14); quem criou por outra pessoa não vê "Remover".
+        onRemoverGuardado={
+          pedido && pedido.user_id !== user?.id
+            ? undefined
+            : async (a) => {
+                if (!pedido) return;
+                try {
+                  await api.apagarAnexo(pedido.id, a.id);
+                  setGuardados((g) => g.filter((x) => x.id !== a.id));
+                } catch (err) {
+                  setErro(mensagemDeErro(err));
+                }
+              }
+        }
       />
       )}
       {erro && (

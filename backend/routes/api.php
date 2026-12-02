@@ -22,7 +22,7 @@ use App\Http\Controllers\TextoController;
 use App\Http\Controllers\TipoController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/convites/{token}', [ConviteController::class, 'mostrar'])->middleware('throttle:30,1');
 Route::post('/convites/{token}/aceitar', [ConviteController::class, 'aceitar'])->middleware('throttle:10,1');
 Route::post('/email/reenviar', [AuthController::class, 'reenviarVerificacao'])->middleware('throttle:5,1');

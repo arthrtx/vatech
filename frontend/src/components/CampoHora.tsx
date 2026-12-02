@@ -58,12 +58,17 @@ export default function CampoHora({ id, valor, onChange, required, className = "
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: MouseEvent) => !raiz.current?.contains(e.target as Node) && setAberto(false);
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
+    // Em captura e a parar a propagação: Escape fecha só este painel, não a janela por baixo.
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setAberto(false);
+    };
     document.addEventListener("mousedown", fora);
-    document.addEventListener("keydown", tecla);
+    document.addEventListener("keydown", tecla, true);
     return () => {
       document.removeEventListener("mousedown", fora);
-      document.removeEventListener("keydown", tecla);
+      document.removeEventListener("keydown", tecla, true);
     };
   }, [aberto]);
 

@@ -38,14 +38,17 @@ export default function DashboardAdmin() {
 
   async function decidir(fn: () => Promise<unknown>) {
     setErroAcao(null);
+    let ok = true;
     try {
       await fn();
     } catch (e) {
       setErroAcao(mensagemDeErro(e));
-      return;
+      ok = false;
     }
+    // Recarrega sempre (ex.: 409, o pedido já foi decidido).
     pedidos.atualizar();
     agenda.atualizar();
+    return ok;
   }
 
   const num = (v: number | undefined) => (v === undefined ? null : v);
@@ -97,13 +100,14 @@ export default function DashboardAdmin() {
             />
             <CartaoContador
               rotulo="Funcionários"
-              valor={num(funcionarios.dados?.length)}
+              valor={num(funcionarios.dados?.filter((u) => u.papel === "funcionario" && (u.estado_conta ?? "aprovado") === "aprovado").length)}
               aCarregar={!funcionarios.erro && funcionarios.dados === null}
               ligacao={{ href: "/funcionarios", texto: "Ver funcionários" }}
             />
           </ul>
           <FeriasPorMarcar />
 
+          {erroAcao && <Alert tone="critical" title={erroAcao} />}
           <BlocoEstado
             titulo="Pedidos pendentes"
             fonte={pedidos}
@@ -115,7 +119,6 @@ export default function DashboardAdmin() {
           >
             {(d) => (
               <>
-                {erroAcao && <Alert tone="critical" title={erroAcao} />}
                 <PedidosAdmin
                   semBusca
                   pedidos={d.slice(0, MAX)}

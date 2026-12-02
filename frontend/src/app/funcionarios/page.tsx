@@ -85,6 +85,7 @@ function Conteudo() {
   const aVer = (lista ?? []).find((u) => u.id === aVerId) ?? null;
   const pendentes = (lista ?? []).filter((u) => u.estado_conta === "pendente");
   const ativos = (lista ?? []).filter((u) => u.estado_conta !== "pendente" && u.estado_conta !== "recusado");
+  const recusadas = (lista ?? []).filter((u) => u.estado_conta === "recusado");
   const porFiltro = filtro === "todos" ? ativos : ativos.filter((u) => u.papel === filtro);
   const visiveis = porFiltro;
 
@@ -114,7 +115,7 @@ function Conteudo() {
           Convidar funcionário
         </button>
       </header>
-      <ConvitesAdmin pendentes={pendentes} onDecidida={carregar} aberto={convidar} onAberto={setConvidar} podeDefinirCargo />
+      <ConvitesAdmin pendentes={pendentes} recusadas={recusadas} onDecidida={carregar} aberto={convidar} onAberto={setConvidar} podeDefinirCargo />
       <section aria-label="Lista de pessoas" className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Pessoas</h2>

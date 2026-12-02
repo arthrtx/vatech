@@ -78,9 +78,17 @@ describe("PedidoForm", () => {
 
 describe("PedidoForm limites", () => {
   const ano = new Date().getFullYear();
-  /** Período a partir de 1 jan do ano seguinte com exactamente n dias úteis. */
+  // O saldo local só vale para o ano corrente: «hoje» fica no início do ano para haver datas futuras nele.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${ano}-01-01T12:00:00`));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  /** Período a partir de 1 fev do ano corrente com exactamente n dias úteis. */
   const periodo = (n: number): [string, string] => {
-    const de = `${ano + 1}-01-01`;
+    const de = `${ano}-02-01`;
     let ate = de;
     while (diasUteis(de, ate) < n) ate = somaDias(ate, 1);
     return [de, ate];

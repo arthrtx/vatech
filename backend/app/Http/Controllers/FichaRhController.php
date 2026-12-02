@@ -6,6 +6,7 @@ use App\Models\RhFicheiro;
 use App\Models\RhInfo;
 use App\Models\User;
 use App\Services\RegistoAtividade;
+use App\Support\TipoFicheiro;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -113,7 +114,7 @@ class FichaRhController extends Controller
             'categoria' => $categoria,
             'categoria_nome' => $categoriaNome,
             'caminho' => $caminho,
-            'mime' => $f->getClientMimeType(),
+            'mime' => TipoFicheiro::seguro($f->getMimeType()),
             'tamanho' => $f->getSize(),
             'criado_por' => $request->user()->id,
         ]);
@@ -128,7 +129,11 @@ class FichaRhController extends Controller
         $f = RhFicheiro::where('empresa_id', $request->user()->empresa_id)->findOrFail($id);
         abort_unless(Storage::disk('local')->exists($f->caminho), 404);
 
-        return Storage::disk('local')->download($f->caminho, $f->nome, array_filter(['Content-Type' => $f->mime]));
+        // O tipo sai do ficheiro em disco: registos antigos guardaram o que o cliente declarou.
+        return Storage::disk('local')->download($f->caminho, $f->nome, [
+            'Content-Type' => TipoFicheiro::seguro(Storage::disk('local')->mimeType($f->caminho) ?: null),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function destroyFicheiro(Request $request, int $id): JsonResponse

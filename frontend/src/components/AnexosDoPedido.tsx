@@ -17,7 +17,12 @@ const ehImagem = (a: Anexo) => a.mime.startsWith("image/");
 const ehPdfOuTexto = (a: Anexo) => a.mime === "application/pdf" || a.mime.startsWith("text/") || ["pdf", "txt"].includes(extensao(a.nome));
 
 /** Anexos de um pedido: o olho mostra o ficheiro aqui mesmo, o ícone de descarga guarda-o para imprimir. */
-export default function AnexosDoPedido({ pedidoId, anexos }: { pedidoId: number; anexos?: Anexo[] }) {
+export default function AnexosDoPedido({ pedidoId, anexos, soNomes = false }: {
+  pedidoId: number;
+  anexos?: Anexo[];
+  /** Quem não é o dono nem aprova: a API não deixa abrir os ficheiros (404), mostram-se só os nomes. */
+  soNomes?: boolean;
+}) {
   const [erro, setErro] = useState<string | null>(null);
   const [previa, setPrevia] = useState<Previa | null>(null);
   const fechar = useRef<HTMLButtonElement>(null);
@@ -90,12 +95,16 @@ export default function AnexosDoPedido({ pedidoId, anexos }: { pedidoId: number;
             <span className="min-w-0 max-w-56 flex-1 truncate text-xs font-medium text-texto" title={`${a.nome} (${tamanhoLegivel(a.tamanho)})`}>
               {a.nome}
             </span>
-            <button type="button" onClick={() => ver(a)} className={chipCls} aria-label={`Ver ${a.nome}`}>
-              <IconeOlho className="h-5 w-5" />
-            </button>
-            <button type="button" onClick={() => descarregar(a)} className={chipCls} aria-label={`Descarregar ${a.nome}`}>
-              <IconeDescarregar className="h-5 w-5" />
-            </button>
+            {!soNomes && (
+              <>
+                <button type="button" onClick={() => ver(a)} className={chipCls} aria-label={`Ver ${a.nome}`}>
+                  <IconeOlho className="h-5 w-5" />
+                </button>
+                <button type="button" onClick={() => descarregar(a)} className={chipCls} aria-label={`Descarregar ${a.nome}`}>
+                  <IconeDescarregar className="h-5 w-5" />
+                </button>
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -132,7 +141,13 @@ export default function AnexosDoPedido({ pedidoId, anexos }: { pedidoId: number;
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={previa.url} alt={previa.anexo.nome} className="max-h-full max-w-full object-contain" />
                 ) : ehPdfOuTexto(previa.anexo) ? (
-                  <iframe src={previa.url} title={previa.anexo.nome} className="h-full w-full bg-white" />
+                  // Só o PDF fica sem sandbox (o visualizador não corre lá dentro); texto nunca executa scripts.
+                  <iframe
+                    src={previa.url}
+                    title={previa.anexo.nome}
+                    sandbox={previa.anexo.mime === "application/pdf" ? undefined : ""}
+                    className="h-full w-full bg-white"
+                  />
                 ) : (
                   <p className="p-6 text-center text-sm text-texto-suave">
                     Este tipo de ficheiro não tem pré-visualização. Use o botão de descarregar para o abrir.

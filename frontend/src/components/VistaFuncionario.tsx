@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { api, mensagemDeErro, type FeriasResumo, type Pedido, type Ponte, type Presenca, type TipoPessoa, type User } from "@/lib/api";
 import { hojeIso } from "@/lib/agenda";
 import { maisDias } from "@/lib/dashboard";
+import { useAuth } from "@/lib/auth";
+import { temPermissao } from "@/lib/permissoes";
+import { horaDe } from "@/lib/presencas";
 import { estados, formatarData, papeis, rotuloPapel, tipos as rotulosPedido } from "@/lib/rotulos";
 import { Avatar, Badge, Button, Heading, Tag, Text } from "@/design-system/primitives";
 import { Field, Input, NativeSelect } from "@/design-system/forms";
@@ -20,7 +23,7 @@ const tomEstado: Record<Pedido["estado"], "warning" | "good" | "critical" | "neu
 
 const linha = "flex items-center justify-between gap-3 rounded-md bg-surface-2 px-3 py-2 text-sm";
 
-const hora = (h: string | null) => (h ? h.slice(0, 5) : "-");
+const hora = (iso: string | null) => horaDe(iso) || "-";
 
 /** Janela com a vista geral de uma pessoa: dados, férias, pedidos, próximas pontes e presenças. */
 export default function VistaFuncionario({
@@ -45,6 +48,11 @@ export default function VistaFuncionario({
   /** Só com a permissão «apagar pessoas» (nunca para admins nem para a própria conta). */
   onApagar?: () => Promise<void>;
 }) {
+  const { user: eu } = useAuth();
+  // Sem a permissão, a API não dá os dados de outra pessoa: a secção esconde-se.
+  const vePedidos = eu?.id === user.id || temPermissao(eu, "aprovar_pedidos");
+  const vePresencasDeTodos = temPermissao(eu, "ver_presencas_empresa");
+  const vePresencas = eu?.id === user.id || vePresencasDeTodos;
   const [aConfirmarApagar, setAConfirmarApagar] = useState(false);
   const [aApagar, setAApagar] = useState(false);
   const [erroApagar, setErroApagar] = useState<string | null>(null);
@@ -86,7 +94,7 @@ export default function VistaFuncionario({
 
   useEffect(() => {
     let ativo = true;
-    api.pedidos().then(
+    if (vePedidos) api.pedidos().then(
       (todos) => ativo && setPedidos(todos.filter((p) => p.user_id === user.id)),
       (e) => ativo && setErro(mensagemDeErro(e)),
     );
@@ -94,14 +102,14 @@ export default function VistaFuncionario({
       (r) => ativo && setPontes(r.filter((p) => p.data_fim >= hoje).sort((a, b) => a.data_inicio.localeCompare(b.data_inicio))),
       () => ativo && setPontes([]),
     );
-    api.presencas(maisDias(hoje, -30), hoje, user.id).then(
+    if (vePresencas) api.presencas(maisDias(hoje, -30), hoje, vePresencasDeTodos ? user.id : undefined).then(
       (r) => ativo && setPresencas(r),
       (e) => ativo && setErro(mensagemDeErro(e)),
     );
     return () => {
       ativo = false;
     };
-  }, [user.id, hoje]);
+  }, [user.id, hoje, vePedidos, vePresencas, vePresencasDeTodos]);
 
   const conta = (estado: Pedido["estado"]) => pedidos?.filter((p) => p.estado === estado).length ?? 0;
   const proximas = (pedidos ?? [])
@@ -224,13 +232,14 @@ export default function VistaFuncionario({
               }
             />
           </li>
-          {(["pendente", "aprovado", "recusado"] as const).map((e) => (
+          {vePedidos && (["pendente", "aprovado", "recusado"] as const).map((e) => (
             <li key={e} className="rounded-md bg-surface-2 p-3">
               <Stat variant="bare" label={`${estados[e]}s`} value={pedidos === null ? "…" : conta(e)} hint="pedidos" />
             </li>
           ))}
         </ul>
 
+        {vePedidos && (
         <section aria-labelledby={`${tituloId}-prox`}>
           <Stack gap="xs">
             <Heading level={3} size="md" id={`${tituloId}-prox`}>
@@ -254,6 +263,8 @@ export default function VistaFuncionario({
             )}
           </Stack>
         </section>
+
+        )}
 
         <section aria-labelledby={`${tituloId}-pontes`}>
           <Stack gap="xs">
@@ -279,6 +290,7 @@ export default function VistaFuncionario({
           </Stack>
         </section>
 
+        {vePedidos && (
         <section aria-labelledby={`${tituloId}-ult`}>
           <Stack gap="xs">
             <Heading level={3} size="md" id={`${tituloId}-ult`}>
@@ -307,11 +319,14 @@ export default function VistaFuncionario({
           </Stack>
         </section>
 
+        )}
+
+        {vePresencas && (
         <section aria-labelledby={`${tituloId}-pres`}>
           <Stack gap="xs">
             <Heading level={3} size="md" id={`${tituloId}-pres`}>
               Presenças nos últimos 30 dias
-              {presencas !== null && <span className="ml-2 text-sm font-normal text-text-2">({presencas.length} dias)</span>}
+              {presencas !== null && <span className="ml-2 text-sm font-normal text-text-2">({new Set(presencas.map((p) => p.data)).size} {new Set(presencas.map((p) => p.data)).size === 1 ? "dia" : "dias"})</span>}
             </Heading>
             {presencas === null ? (
               <Text size="sm">A carregar...</Text>
@@ -332,6 +347,8 @@ export default function VistaFuncionario({
             )}
           </Stack>
         </section>
+
+        )}
 
         {onApagar && (
           <section aria-label="Apagar pessoa" className="border-t border-line pt-4">

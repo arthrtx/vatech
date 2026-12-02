@@ -30,7 +30,10 @@ function Conteudo() {
   const [de, setDe] = useState(() => `${hojeIso().slice(0, 8)}01`);
   const [ate, setAte] = useState(() => hojeIso());
   const [userId, setUserId] = useState("");
-  const [pessoas, setPessoas] = useState<User[]>([]);
+  // GET /funcionarios é só do admin; com a permissão delegada, os nomes vêm das próprias presenças.
+  const eAdmin = user?.papel === "admin";
+  const [funcionarios, setFuncionarios] = useState<Pick<User, "id" | "nome">[]>([]);
+  const [vistas, setVistas] = useState<Record<number, string>>({});
   const [res, setRes] = useState<Res | null>(null);
   const [volta, setVolta] = useState(0);
   const [esqueci, setEsqueci] = useState(false);
@@ -40,23 +43,27 @@ function Conteudo() {
   const chave = `${de}|${ate}|${userId}|${volta}`;
 
   useEffect(() => {
-    if (!admin) return; // quem não é admin recebe 403 na lista de funcionários
+    if (!eAdmin) return; // quem não é admin recebe 403 na lista de funcionários
     let vivo = true;
     api
       .funcionarios()
-      .then((l) => vivo && setPessoas(l))
+      .then((l) => vivo && setFuncionarios(l))
       .catch(() => {}); // sem lista só falta o filtro; as presenças carregam à mesma
     return () => {
       vivo = false;
     };
-  }, [admin]);
+  }, [eAdmin]);
 
   useEffect(() => {
     if (!valido) return;
     let vivo = true;
     api
       .presencas(de, ate, admin && userId ? Number(userId) : undefined)
-      .then((linhas) => vivo && setRes({ chave, linhas, erro: null }))
+      .then((linhas) => {
+        if (!vivo) return;
+        setRes({ chave, linhas, erro: null });
+        setVistas((v) => ({ ...v, ...Object.fromEntries(linhas.flatMap((p) => (p.user ? [[p.user.id, p.user.nome]] : []))) }));
+      })
       .catch((e) => vivo && setRes({ chave, linhas: [], erro: mensagemDeErro(e) }));
     return () => {
       vivo = false;
@@ -75,6 +82,11 @@ function Conteudo() {
     };
   }, [de, ate, userId, valido, chave, admin]);
 
+  const pessoas = eAdmin
+    ? funcionarios
+    : Object.entries(vistas)
+        .map(([id, nome]) => ({ id: Number(id), nome }))
+        .sort((a, b) => a.nome.localeCompare(b.nome));
   const ocorrencias = ocorr?.chave === chave ? ocorr.lista : [];
   const atual = res?.chave === chave ? res : null;
   const aCarregar = valido && !atual;

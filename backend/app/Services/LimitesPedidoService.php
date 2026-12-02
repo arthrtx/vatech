@@ -75,6 +75,7 @@ class LimitesPedidoService
 
         return User::where('empresa_id', $admin->empresa_id)
             ->where('papel', 'funcionario')
+            ->where('estado_conta', 'aprovado')
             ->orderBy('nome')
             ->get()
             ->map(function (User $u) use ($limite, $ano) {

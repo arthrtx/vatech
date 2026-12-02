@@ -66,6 +66,17 @@ GET `/api/pedidos/pessoas` (permissao `pedir_por_outros`, senao 403) devolve 200
 
 `user` = `{id, nome, email, papel, empresa_id}`. Sobreposicao de datas do mesmo utilizador: aviso (campo `avisos: ["..."]` na resposta do POST), nunca bloqueio.
 
+**Regras de validação e anexos (2026-12-02).**
+- POST `/api/login`: 5 tentativas por minuto por email + IP; acima disso 429.
+- POST/PUT `/api/pedidos`: `data_inicio` >= 2000-01-01; `data_fim` até 31/12 do ano corrente + 5 e no máximo 731 dias depois de `data_inicio` (422). `urgente: null` conta como `false`. No PUT, `cor` ausente mantém a cor (`null` limpa-a). PUT que deixe `tipo=licenca` num pedido do próprio aprova-o logo, como no POST (criado em nome de outra pessoa: continua pendente).
+- POST `/api/pedidos/{id}/cancelar`: 409 se `data_inicio` <= hoje (Lisboa).
+- `/api/agenda`, `/api/aniversarios`, `/api/estagios`: datas entre 1900-01-01 e 2100-12-31 e intervalo máximo de 731 dias (422).
+- `/api/aniversarios` e `/api/ferias-resumo`: só contas aprovadas.
+- GET `/api/presencas`: `user_id` de outra pessoa sem `ver_presencas_empresa` dá 403. `atraso_min` só conta no primeiro período do dia.
+- PUT `/api/definicoes/horario`: 422 se o horário novo invalidar o efectivo de uma pessoa activa com horário próprio.
+- POST `/api/pedidos/{id}/anexos`: o dono, ou o autor com `pedir_por_outros`, num pedido pendente; ou até 15 minutos após `decidido_em` num pedido aprovado sem decisão de terceiros (licença automática, na criação ou na edição de um pendente, ou do próprio admin). Apagar anexos continua a exigir dono e pendente.
+- Anexos e ficheiros de RH: `mime` é o detectado no servidor (nunca o declarado pelo cliente); texto e marcação saem como `text/plain`, com `X-Content-Type-Options: nosniff`.
+
 ## Seed de desenvolvimento
 Uma empresa "Empresa Demo", admin `admin@vatech.test`, funcionario `funcionario@vatech.test`; password de dev `password` (so local, nunca em producao).
 

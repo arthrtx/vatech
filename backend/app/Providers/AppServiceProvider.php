@@ -4,8 +4,12 @@ namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +26,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Força bruta no login: 5 tentativas por minuto por email + IP.
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
+            ->by(Str::transliterate(Str::lower(is_string($email = $request->input('email')) ? $email : '')).'|'.$request->ip()));
+
         VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
             ->subject('Confirme o seu email — Nick Fury')
             ->greeting('Olá, '.$user->nome.'!')

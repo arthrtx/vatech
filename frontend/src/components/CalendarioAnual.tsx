@@ -16,7 +16,8 @@ import CampoBusca from "./CampoBusca";
 import { IconeDescarregar, IconeSeta } from "./Icones";
 import EscolhaCorFerias, { corDaChave, paleta } from "./EscolhaCorFerias";
 import PedidoForm from "./PedidoForm";
-import { useBloquearScroll } from "@/lib/bloquearScroll";
+import { mensagemEnvio } from "@/lib/rotulos";
+import JanelaFormulario from "./JanelaFormulario";
 import { botao, botaoSec, erro as erroCls } from "./ui";
 
 const foco = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria focus-visible:ring-offset-1";
@@ -91,8 +92,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
   const [aberto, setAberto] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [novo, setNovo] = useState(false);
-  useBloquearScroll(novo);
-  const [enviado, setEnviado] = useState(false);
+  const [enviado, setEnviado] = useState<string | null>(null);
   const { user } = useAuth();
   // Arrasto para marcar férias: só na linha da própria pessoa (e nunca estagiário).
   const meuId = podeCriar && user && temPermissao(user, "pedir_ferias") ? user.id : undefined;
@@ -268,7 +268,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
       if ((r.avisos ?? []).length > 0) setAvisosCaixa(r.avisos ?? []);
       else {
         fecharCaixa();
-        setEnviado(true);
+        setEnviado(mensagemEnvio());
       }
     } catch (err) {
       setErroCaixa(mensagemDeErro(err));
@@ -297,7 +297,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
       </div>
       {enviado && (
         <p role="status" className="rounded-controlo bg-primaria-suave px-3 py-2 text-sm text-texto">
-          Pedido enviado. Fica pendente até ser aprovado.
+          {enviado}
         </p>
       )}
 
@@ -769,31 +769,24 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
       )}
 
       {novo && (
-        <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto scroll-fino bg-barra/50 p-4 pt-16" onClick={() => setNovo(false)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="novo-pedido"
-            className="relative w-full max-w-lg rounded-cartao bg-painel p-6 shadow-suave"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === "Escape" && setNovo(false)}
-          >
+        <JanelaFormulario titulo="Novo pedido" aoFechar={() => setNovo(false)}>
+          <div className="relative mx-auto w-full max-w-lg rounded-cartao bg-painel p-6 shadow-suave">
             <button type="button" className={`${botaoSec} absolute right-4 top-4`} onClick={() => setNovo(false)}>
               Fechar
             </button>
             <PedidoForm
               dataInicial={aberto ?? ""}
               className="flex flex-col gap-4"
-              onCriado={(avisos) => {
+              onCriado={(avisos, pedido) => {
                 aoCriar?.();
                 if (avisos.length === 0) {
                   setNovo(false);
-                  setEnviado(true);
+                  setEnviado(mensagemEnvio(pedido));
                 }
               }}
             />
           </div>
-        </div>
+        </JanelaFormulario>
       )}
     </div>
   );

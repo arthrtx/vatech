@@ -19,7 +19,7 @@ export function Topbar({ leading, actions, className, children, ...props }: Topb
   return (
     <header
       className={cn(
-        'sticky top-0 z-[var(--ds-z-nav)] flex min-h-touch-comfort items-center gap-3',
+        'sticky top-0 z-[var(--ds-z-nav)] flex min-h-touch-comfort items-center gap-2 sm:gap-3',
         'border-b border-line bg-rail px-gutter-mobile py-2 lg:px-gutter',
         className,
       )}
@@ -29,7 +29,7 @@ export function Topbar({ leading, actions, className, children, ...props }: Topb
 
       <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>
 
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 items-center gap-0 sm:gap-2">{actions}</div> : null}
     </header>
   );
 }

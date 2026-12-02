@@ -17,8 +17,12 @@ import { areaTexto, botao, botaoPerigo, botaoSec, label, vidro } from "./ui";
 
 interface Props {
   pedidos: Pedido[];
-  onAprovar: (id: number) => void | Promise<void>;
-  onRecusar: (id: number, motivo: string) => void | Promise<void>;
+  onAprovar: (id: number) => unknown;
+  /** Devolver `false` (a recusa falhou) mantém o motivo escrito. */
+  onRecusar: (id: number, motivo: string) => unknown;
+  /** Editar um pendente; só nos que `podeEditar` aceitar. */
+  onEditar?: (p: Pedido) => void;
+  podeEditar?: (p: Pedido) => boolean;
   /** Primeiro carregamento em curso: mostra "A carregar" em vez do estado vazio. */
   carregando?: boolean;
   /** Dashboard: lista resumida, sem barra de pesquisa. */
@@ -29,7 +33,7 @@ interface Props {
   onApagar?: (p: Pedido) => void | Promise<void>;
 }
 
-export default function PedidosAdmin({ pedidos, onAprovar, onRecusar, carregando = false, semBusca = false, textoVazio, onApagar }: Props) {
+export default function PedidosAdmin({ pedidos, onAprovar, onRecusar, carregando = false, semBusca = false, textoVazio, onApagar, onEditar, podeEditar }: Props) {
   const [aApagar, setAApagar] = useState<number | null>(null);
   const [recusando, setRecusando] = useState<number | null>(null);
   const [motivo, setMotivo] = useState("");
@@ -49,7 +53,7 @@ export default function PedidosAdmin({ pedidos, onAprovar, onRecusar, carregando
 
   async function confirmar(id: number) {
     if (!motivo.trim()) return;
-    await onRecusar(id, motivo.trim());
+    if ((await onRecusar(id, motivo.trim())) === false) return;
     setRecusando(null);
     setMotivo("");
   }
@@ -157,6 +161,11 @@ export default function PedidosAdmin({ pedidos, onAprovar, onRecusar, carregando
                         </button>
                       </>
                     ))}
+                  {p.estado === "pendente" && onEditar && podeEditar?.(p) && (
+                    <button type="button" className={botaoSec} onClick={() => onEditar(p)}>
+                      Editar
+                    </button>
+                  )}
                   {onApagar &&
                     (aApagar === p.id ? (
                       <>

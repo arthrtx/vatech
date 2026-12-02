@@ -69,6 +69,7 @@ class PresencaController extends Controller
             'ate' => ['nullable', 'date_format:Y-m-d'],
             'user_id' => ['nullable', 'integer'],
         ]);
+        abort_if($request->filled('user_id') && (int) $request->query('user_id') !== $user->id && ! $user->temPermissao('ver_presencas_empresa'), 403, 'Sem permissão.');
 
         $query = Presenca::with(Presenca::RELACOES)->orderByDesc('data')->orderByDesc('entrada')->orderByDesc('id');
 
@@ -87,7 +88,10 @@ class PresencaController extends Controller
             $query->where('data', '<=', $request->query('ate'));
         }
 
-        return response()->json(['data' => $query->get()->map->toContrato()->values()]);
+        $presencas = $query->get();
+        Presenca::marcarPrimeiras($presencas);
+
+        return response()->json(['data' => $presencas->map->toContrato()->values()]);
     }
 
     /** O período aberto (de um dia anterior, se o turno atravessou a meia-noite) ou o último do dia; o ecrã decide entre entrada e saída. */

@@ -88,9 +88,11 @@ export default function CampoAnexos({ novos, onNovos, guardados = [], onRemoverG
                 <span className="min-w-0 truncate">
                   {a.nome} <span className="text-texto-suave">· {tamanhoLegivel(a.tamanho)}</span>
                 </span>
-                <button type="button" className={remover} onClick={() => onRemoverGuardado?.(a)}>
-                  Remover<span className="sr-only"> {a.nome}</span>
-                </button>
+                {onRemoverGuardado && (
+                  <button type="button" className={remover} onClick={() => onRemoverGuardado(a)}>
+                    Remover<span className="sr-only"> {a.nome}</span>
+                  </button>
+                )}
               </li>
             ))}
             {novos.map((f) => (
