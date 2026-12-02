@@ -101,7 +101,7 @@ export default function Notificacoes({ user, className }: { user: Pick<User, "id
         {naoLidas > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-pill bg-accent px-1 text-2xs font-semibold leading-none text-on-accent"
+            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-pill bg-critical px-1 text-2xs font-semibold leading-none text-critical-on"
           >
             {naoLidas > 9 ? "9+" : naoLidas}
           </span>

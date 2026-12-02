@@ -34,7 +34,10 @@ Desde 2026-12-02 (D25) a marca é a da Setuptech e substitui a direção HUROH n
 | fundo | `#f2f2f2` (`--paper`) | `#1a181e` (`--ink`) |
 | painel | `#ffffff` | tinta com 6% de branco |
 | texto | `#1a181e` | `#ffffff` |
-| ação principal | `#1a181e` com texto branco | `#08f2b0` (`--mint`) com texto `#1a181e` |
+| botão principal (D26) | `#256abf` com texto branco | `#3987e5` com texto `#0d0d0d` |
+| item ativo do menu (D26) | texto `#184f95`, fundo `#256abf` a 12% | texto `#6da7ec`, fundo `#3987e5` a 16% |
+| contador de notificações (D26) | `#d03b3b` com texto branco | igual |
+| restantes estados de ação | `#1a181e` com texto branco | `#08f2b0` (`--mint`) com texto `#1a181e` |
 | destaque e foco | `#ff0b71` (`--pink`) | igual |
 | raios controlo / superfície / destaque | 8 / 10 / 14 px | igual |
 | fonte | Epilogue (`next/font`) | igual |
@@ -42,5 +45,7 @@ Desde 2026-12-02 (D25) a marca é a da Setuptech e substitui a direção HUROH n
 Os tons suaves e as linhas são misturas destas cores. Etiquetas do sistema de design mantêm a forma de pílula.
 
 ## Menu lateral
+
+Desde a D26: barra de 288px com ícone e texto, logótipo sem fundo (`logo-setuptech-claro.png` e `-escuro.png`). O parágrafo seguinte descreve a versão anterior.
 
 Barra estreita em `primaria`, só ícones de linha (estilo "onyx icons": traço 1.75, pontas redondas), com dica ao passar o rato/focar e `aria-label`. Ordem: Dashboard, Pedidos, Agenda, Funcionários (admin); em baixo Definições e Sair (ícone de energia, porque o da referência é uma seta). Pesquisa na barra de topo, com Ctrl+K.

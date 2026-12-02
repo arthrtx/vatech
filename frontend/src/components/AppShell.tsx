@@ -32,12 +32,14 @@ import { cn } from "@/design-system/lib/cn";
 
 // Botão só com ícone da barra superior: alvo de 44px, sem contorno, realce no hover.
 const botaoTopo =
-  "relative inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-md text-text-2 transition-colors duration-[var(--ds-motion-base)] ease-ds hover:bg-wash hover:text-text-1";
+  "relative inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-md text-text-2 transition-colors duration-[var(--ds-motion-base)] ease-ds hover:bg-wash hover:text-text-1 lg:min-h-touch-comfort lg:min-w-touch-comfort lg:[&>svg]:size-5";
 // Linha de navegação no painel do telemóvel e botão «Sair» da barra lateral: mesmo desenho do SidebarItem.
 const linhaBase =
   "flex min-h-touch w-full items-center gap-3 rounded-md px-3 text-md font-medium transition-colors duration-[var(--ds-motion-base)] ease-ds lg:text-sm";
 const linhaInativa = "text-text-2 hover:bg-wash hover:text-text-1";
-const linhaAtiva = "bg-accent-wash font-semibold text-accent-ink";
+const linhaAtiva = "bg-[var(--menu-ativo-fundo)] font-semibold text-[var(--menu-ativo-texto)]";
+// Linhas da barra lateral um pouco maiores que as do sistema.
+const linhaLateral = "min-h-touch-comfort text-md lg:text-md [&>span:first-child]:size-6";
 
 const ID_CONTEUDO = "conteudo";
 
@@ -111,6 +113,7 @@ export default function AppShell({
     { href: "/", texto: user.papel === "admin" ? "Pedidos" : "Os meus pedidos", Icone: IconePedidos },
     { href: "/agenda", texto: "Agenda", Icone: IconeAgendaMenu },
     { href: "/calendario", texto: "Calendário", Icone: IconeCalendario },
+    { href: "/horario", texto: "Horário", Icone: IconeRelogio },
   ];
   if (temPermissao(user, "convidar_pessoas")) {
     links.push({ href: "/funcionarios", texto: "Funcionários", Icone: IconeFuncionarios });
@@ -138,13 +141,13 @@ export default function AppShell({
   const marca = (
     <div className="flex min-w-0 items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-setuptech.png" alt="" className="size-9 shrink-0 rounded-md object-cover" />
-      <span className="truncate text-lg font-bold tracking-tight text-text-1">Nick Fury</span>
+      <img src={escuro ? "/logo-setuptech-escuro.png" : "/logo-setuptech-claro.png"} alt="" className="size-9 shrink-0 object-contain lg:size-10" />
+      <span className="truncate text-xl font-bold tracking-tight text-text-1">Nick Fury</span>
     </div>
   );
 
   const itemLateral = ({ href, texto, Icone }: (typeof links)[number]) => (
-    <SidebarItem key={href} href={href} active={pathname === href} onClick={irPara(href)} icon={<Icone className="size-5" />}>
+    <SidebarItem key={href} href={href} active={pathname === href} onClick={irPara(href)} icon={<Icone className="size-6" />} className={cn(linhaLateral, pathname === href && linhaAtiva)}>
       {texto}
     </SidebarItem>
   );
@@ -163,7 +166,7 @@ export default function AppShell({
   );
 
   const botaoSair = (
-    <button type="button" onClick={() => setASair(true)} className={cn(linhaBase, linhaInativa)}>
+    <button type="button" onClick={() => setASair(true)} className={cn(linhaBase, linhaInativa, "lg:min-h-touch-comfort lg:text-md")}>
       <IconeSair className="size-5 shrink-0" />
       <span>Sair</span>
     </button>
@@ -182,7 +185,7 @@ export default function AppShell({
         contentId={ID_CONTEUDO}
         contentClassName={ecraInteiro ? "lg:flex lg:min-h-0 lg:flex-col" : undefined}
         sidebar={
-          <Sidebar header={marca} footer={botaoSair}>
+          <Sidebar header={marca} footer={botaoSair} className="lg:w-72">
             <SidebarNav label="Principal">
               <SidebarGroup title="Geral">{links.map(itemLateral)}</SidebarGroup>
               <SidebarGroup title="Conta">{itemLateral(definicoes)}</SidebarGroup>
@@ -191,6 +194,7 @@ export default function AppShell({
         }
         topbar={
           <Topbar
+            className="lg:min-h-[4.0625rem] lg:py-1.5"
             leading={
               <MobileNav label="Menu" footer={botaoSair}>
                 {marca}
@@ -205,13 +209,13 @@ export default function AppShell({
                   aria-label="Pesquisar"
                   aria-keyshortcuts="Control+K"
                   title="Pesquisar (Ctrl+K)"
-                  className={cn(botaoTopo, "xl:w-56 xl:justify-start xl:gap-2 xl:border xl:border-line-strong xl:bg-surface-2 xl:px-3")}
+                  className={cn(botaoTopo, "xl:w-[min(40rem,calc(100vw-60rem))] xl:justify-start xl:gap-3 xl:border xl:border-line-strong xl:bg-surface-2 xl:px-4")}
                 >
                   <IconePesquisa className="size-4 shrink-0" />
-                  <span aria-hidden="true" className="hidden text-sm text-text-3 xl:inline">
+                  <span aria-hidden="true" className="hidden text-md text-text-3 xl:inline">
                     Pesquisar
                   </span>
-                  <Kbd aria-hidden="true" className="ml-auto hidden xl:inline-flex">
+                  <Kbd aria-hidden="true" className="ml-auto hidden text-xs xl:inline-flex">
                     Ctrl+K
                   </Kbd>
                 </button>
@@ -227,6 +231,7 @@ export default function AppShell({
                   {escuro ? <IconeSol className="size-4" /> : <IconeLua className="size-4" />}
                 </button>
                 <UserMenu
+                  className="lg:min-h-touch-comfort lg:[&>img]:size-10 lg:[&>span:first-child]:size-10 lg:[&_.text-sm]:text-md lg:[&_.text-2xs]:text-xs"
                   name={primeiroNome(user.nome)}
                   email={user.email}
                   avatarUrl={user.avatar_url ?? undefined}
@@ -239,13 +244,13 @@ export default function AppShell({
             }
           >
             {pagina && IconePagina && (
-              <p className="flex min-w-0 items-center gap-2 text-md font-semibold text-text-1">
-                <IconePagina className="hidden size-5 shrink-0 text-text-2 sm:block" />
+              <p className="flex min-w-0 items-center gap-2 text-lg font-semibold text-text-1">
+                <IconePagina className="hidden size-5 shrink-0 text-text-2 sm:block lg:size-6" />
                 <span className="truncate">{pagina.texto}</span>
               </p>
             )}
             {agora && (
-              <time dateTime={agora.toISOString()} className="ds-tabular ml-auto hidden text-sm text-text-2 sm:block">
+              <time dateTime={agora.toISOString()} className="ds-tabular ml-auto hidden text-md text-text-2 sm:block">
                 {hora}
               </time>
             )}

@@ -27,3 +27,13 @@ export function textoAlmoco(inicio: string, min: number): string {
   const fim = min > 0 ? fimAlmoco(inicio, min) : null;
   return fim ? `almoço das ${inicio} às ${fim}` : "sem almoço";
 }
+
+/** Períodos de trabalho de um dia («HH:MM»), partidos pelo almoço quando este cai dentro da jornada. */
+export function periodos(entrada: string, saida: string, almocoInicio: string, almocoMin: number): [string, string][] {
+  const fim = almocoMin > 0 ? fimAlmoco(almocoInicio, almocoMin) : null;
+  if (!fim) return [[entrada, saida]];
+  // «HH:MM» com zeros à esquerda compara-se como texto.
+  const manha: [string, string] = [entrada, almocoInicio < saida ? almocoInicio : saida];
+  const tarde: [string, string] = [fim > entrada ? fim : entrada, saida];
+  return [manha, tarde].filter(([de, ate]) => de < ate);
+}

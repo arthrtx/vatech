@@ -172,6 +172,10 @@
   --ds-focus-ring: var(--color-rosa);
 
   --ds-font-sans: var(--fonte-epilogue), system-ui, sans-serif;
+
+  /* Item ativo do menu: azul do Xavier (accent por omissão do contract.css), não o da marca. */
+  --menu-ativo-fundo: color-mix(in srgb, #256abf 12%, transparent);
+  --menu-ativo-texto: #184f95;
 }
 :root[data-tema="escuro"] {
   --ds-plane: var(--color-fundo);
@@ -194,6 +198,8 @@
   --ds-accent-hover: var(--color-primaria-forte);
   --ds-accent-wash: var(--color-primaria-suave);
   --ds-accent-ink: var(--color-texto);
+  --menu-ativo-fundo: color-mix(in srgb, #3987e5 16%, transparent);
+  --menu-ativo-texto: #6da7ec;
   --ds-focus-ring: var(--color-rosa);
 
   --ds-shadow-surface: var(--ds-shadow-elev-1-dark);
@@ -369,4 +375,22 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--color-texto);
+}
+
+/* Botões principais em azul do Xavier (accent do contract.css); o resto da marca fica. */
+.ds-press.bg-accent {
+  --ds-accent: #256abf;
+  --ds-accent-hover: #184f95;
+  --color-accent: #256abf;
+  --color-accent-hover: #184f95;
+  --ds-text-on-accent: #ffffff;
+  --color-on-accent: #ffffff;
+}
+[data-tema="escuro"] .ds-press.bg-accent {
+  --ds-accent: #3987e5;
+  --ds-accent-hover: #6da7ec;
+  --color-accent: #3987e5;
+  --color-accent-hover: #6da7ec;
+  --ds-text-on-accent: #0d0d0d;
+  --color-on-accent: #0d0d0d;
 }
