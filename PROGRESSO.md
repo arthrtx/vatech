@@ -31,6 +31,9 @@ tipo: [aplicacao]
 |---|---|---|---|
 
 ## Diario (mais recente primeiro)
+- 2026-12-02 · Windows · PR #112 fundido: temas «claro»/«escuro», foco cinza no login, limpeza automática aos 6 meses (histórico e pedidos terminados; ficam pendentes e férias aprovadas do ano corrente e anterior) com aviso em Histórico e Pedidos. #113: o workflow de deploy define o Root Directory `frontend` no Vercel pela API
+- 2026-12-02 · Windows · PR #111 fundido: repositório dividido em `frontend/` (Next.js) e `backend/` (Laravel); CI, `render.yaml` e `docker-compose.yml` ajustados. #110 (redesign, fase 2) fundido antes
+- 2026-11-26 · Windows · PRs #104–#109 fundidos: permissões delegáveis (apagar pessoas e pedidos, D23), tipos personalizados, histórico de atividade, estágio, pontes, fichas de RH
 - 2026-11-25 · Windows · PR #90 fundido (#89): cadastro próprio (/registo, /termos genéricos a rever), verificação de email por link assinado, login bloqueado sem verificar, admin sem criar/editar/apagar funcionários (lista só de leitura); produção sem SMTP (contas novas não recebem o link)
 - 2026-11-25 · Windows · PR #88 fundido (#87): erros 401/403/404/405/429 da API em português
 - 2026-11-19 · Windows · PR #86 fundido (#11); #85 fechada (não reproduz); #12 fechada com teste em produção; web/vercel.json não travou os builds fora da main
