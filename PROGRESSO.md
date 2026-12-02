@@ -33,6 +33,7 @@ tipo: [aplicacao]
 |---|---|---|---|
 
 ## Diario (mais recente primeiro)
+- 2026-12-02 · commit `e119455` na `main` (mariaSantos): correções dos defeitos do teste geral na API, no site e no telemóvel
 - 2026-12-02 · Windows · PR #118 fundido: a simulação do calendário faz scroll dentro do cartão com cabeçalho fixo; painel e legenda ficam abaixo da barra superior; «Ausentes» passa para a coluna lateral do dashboard do admin
 - 2026-12-02 · Windows · projecto só local (D24): removidos render.yaml, Dockerfile.prod, entrypoint-prod.sh, deploy-web.yml, vercel.json, docs/DEPLOY.md e iniciar.bat; Vercel, TiDB e Render a desligar pelo utilizador (cópia dos dados antes)
 - 2026-12-02 · Windows · PR #112 fundido: temas «claro»/«escuro», foco cinza no login, limpeza automática aos 6 meses (histórico e pedidos terminados; ficam pendentes e férias aprovadas do ano corrente e anterior) com aviso em Histórico e Pedidos. #113: o workflow de deploy define o Root Directory `frontend` no Vercel pela API
