@@ -6,9 +6,9 @@ interface Props<T extends string> {
 }
 
 const base =
-  "min-h-11 rounded-full border px-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria focus-visible:ring-offset-2";
+  "min-h-11 rounded-md border px-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria focus-visible:ring-offset-2";
 const normal = "border-linha-forte bg-painel font-medium text-texto hover:bg-primaria-suave";
-const ativo = "border-primaria bg-primaria font-semibold text-white hover:bg-primaria-forte";
+const ativo = "border-primaria bg-primaria font-semibold text-on-accent hover:bg-primaria-forte";
 
 export default function GrupoChips<T extends string>({ legenda, opcoes, selecionados, onChange }: Props<T>) {
   const alternar = (v: T) =>

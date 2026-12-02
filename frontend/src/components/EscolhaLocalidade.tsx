@@ -16,7 +16,7 @@ export default function EscolhaLocalidade({ id = "localidade", compacta = false 
       </label>
       <Seletor
         id={id}
-        className={compacta ? "min-w-56 rounded-full py-2 pl-3 text-sm font-medium shadow-suave" : ""}
+        className={compacta ? "min-w-56 rounded-md py-2 pl-3 text-sm font-medium shadow-suave" : ""}
         icone={compacta ? <IconeLocal className="h-4 w-4 shrink-0 text-primaria" /> : undefined}
         valor={valor ?? ""}
         opcoes={[

@@ -66,7 +66,7 @@ interface Props {
 }
 
 const chipBase =
-  "min-h-9 rounded-full border px-3 py-1 text-sm transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria focus-visible:ring-offset-2";
+  "min-h-9 rounded-md border px-3 py-1 text-sm transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria focus-visible:ring-offset-2";
 
 /** Painel da simulação: veredicto, datas ajustáveis, camadas e linha do tempo. Só lê e calcula em memória; nunca escreve. */
 export default function SimulacaoPainel({ simulacao: s, intervalo, aoMudarIntervalo, destaque, foco, aoDestacar, ano, pedidos, aniversarios, pontes, nomeDe }: Props) {
@@ -159,7 +159,7 @@ export default function SimulacaoPainel({ simulacao: s, intervalo, aoMudarInterv
           {n > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Pessoas ausentes">
               {[...outros.values()].map((p) => (
-                <li key={quemE(p)} className="inline-flex items-center gap-1.5 rounded-full bg-painel px-2.5 py-1 text-xs font-medium text-texto">
+                <li key={quemE(p)} className="inline-flex items-center gap-1.5 rounded-md bg-painel px-2.5 py-1 text-xs font-medium text-texto">
                   <Avatar nome={p.user?.nome ?? "?"} id={p.user?.id ?? 0} className="h-5 w-5 text-[0.625rem]" />
                   {p.user?.nome ?? "Alguém"}
                 </li>
@@ -198,7 +198,7 @@ export default function SimulacaoPainel({ simulacao: s, intervalo, aoMudarInterv
                 type="button"
                 aria-pressed={ligadas[c.chave]}
                 onClick={() => setLigadas((l) => ({ ...l, [c.chave]: !l[c.chave] }))}
-                className={`${chipBase} ${ligadas[c.chave] ? "border-primaria bg-primaria font-semibold text-white hover:bg-primaria-forte" : "border-linha-forte bg-painel font-medium text-texto hover:bg-primaria-suave"}`}
+                className={`${chipBase} ${ligadas[c.chave] ? "border-primaria bg-primaria font-semibold text-on-accent hover:bg-primaria-forte" : "border-linha-forte bg-painel font-medium text-texto hover:bg-primaria-suave"}`}
               >
                 {c.rotulo}
               </button>

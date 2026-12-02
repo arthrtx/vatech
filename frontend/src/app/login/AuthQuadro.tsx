@@ -13,11 +13,11 @@ export default function AuthQuadro({ children }: { children: ReactNode }) {
         </section>
         <aside aria-hidden="true" className="relative hidden min-h-80 overflow-hidden rounded-barra bg-barra md:block">
           <svg viewBox="0 0 320 420" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-            <path className="fill-violeta/70" d="M320 0v210c-40 30-96 24-130-12s-30-96 4-130S270 14 320 0Z" />
+            <path className="fill-rosa/40" d="M320 0v210c-40 30-96 24-130-12s-30-96 4-130S270 14 320 0Z" />
             <path className="fill-rosa" d="M0 420V300c44-22 96-8 120 30s14 70-6 90Z" />
-            <path className="fill-pessego/80" d="M150 420c-8-44 20-84 62-92s86 14 108 44v48Z" />
-            <circle cx="70" cy="90" r="46" className="fill-laranja/80" />
-            <circle cx="248" cy="290" r="20" className="fill-creme/90" />
+            <path className="fill-positivo/80" d="M150 420c-8-44 20-84 62-92s86 14 108 44v48Z" />
+            <circle cx="70" cy="90" r="46" className="fill-positivo" />
+            <circle cx="248" cy="290" r="20" className="fill-white/90" />
           </svg>
         </aside>
       </div>

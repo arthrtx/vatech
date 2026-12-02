@@ -136,7 +136,7 @@ export default function PedidoPessoaCampo({ valor, onChange }: { valor: PessoaPe
               setBusca(e.target.value);
               setAtivoIdx(0);
             }}
-            className="h-10 w-full rounded-full border border-linha-forte bg-painel px-4 text-sm text-texto placeholder:text-texto-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria"
+            className="h-10 w-full rounded-md border border-linha-forte bg-painel px-4 text-sm text-texto placeholder:text-texto-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria"
           />
           <ul id="pedido-em-nome-lista" role="listbox" aria-labelledby="pedido-em-nome-rotulo" className="flex max-h-56 flex-col gap-0.5 overflow-y-auto scroll-fino">
             <li role="presentation">
@@ -147,7 +147,7 @@ export default function PedidoPessoaCampo({ valor, onChange }: { valor: PessoaPe
                 tabIndex={-1}
                 aria-selected={!valor}
                 onClick={() => escolher(null)}
-                className={`w-full rounded-full px-4 py-2 text-left text-sm ${foco} ${!valor ? "bg-primaria font-semibold text-white" : idxAtivo === 0 ? "bg-primaria-suave text-texto" : "text-texto hover:bg-primaria-suave"}`}
+                className={`w-full rounded-md px-4 py-2 text-left text-sm ${foco} ${!valor ? "bg-primaria font-semibold text-on-accent" : idxAtivo === 0 ? "bg-primaria-suave text-texto" : "text-texto hover:bg-primaria-suave"}`}
               >
                 Eu próprio
               </button>
@@ -164,7 +164,7 @@ export default function PedidoPessoaCampo({ valor, onChange }: { valor: PessoaPe
                     tabIndex={-1}
                     aria-selected={ativo}
                     onClick={() => escolher(p)}
-                    className={`flex w-full items-center gap-3 rounded-full px-3 py-1.5 text-left text-sm ${foco} ${ativo ? "bg-primaria font-semibold text-white" : naLista ? "bg-primaria-suave text-texto" : "text-texto hover:bg-primaria-suave"}`}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm ${foco} ${ativo ? "bg-primaria font-semibold text-on-accent" : naLista ? "bg-primaria-suave text-texto" : "text-texto hover:bg-primaria-suave"}`}
                   >
                     <Avatar nome={p.nome} id={p.id} foto={p.avatar_url} className="h-8 w-8 text-xs" />
                     <span className="min-w-0 flex-1 truncate">{p.nome}</span>

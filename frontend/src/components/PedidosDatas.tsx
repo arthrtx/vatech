@@ -11,7 +11,7 @@ export default function PedidosDatas({ pedido: p }: { pedido: Pedido }) {
   const horas = horasDoPedido(p);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <p className="rounded-full bg-campo px-3 py-1 text-sm font-medium text-texto">
+      <p className="rounded-md bg-campo px-3 py-1 text-sm font-medium text-texto">
         {formatarData(p.data_inicio)} a {formatarData(p.data_fim)}
         {horas && ` · ${horas}`}
       </p>

@@ -305,3 +305,11 @@ Acrescentadas `apagar_pedidos` e `apagar_pessoas` ao catalogo (grupo `gestao`, f
 **Alternativas consideradas:** manter só a base de dados online (a escolha anterior: rejeitada, a API fica sem sentido sem o site e o prazo do plano grátis do TiDB não compensa); apagar tudo sem copia (rejeitada: perdem-se os dados de produção).
 
 **Consequencias:** deixa de haver URL público; os dados de produção só existem na copia, que contém dados pessoais e não pode ir para o git; quem alocar tem de recriar API, site e base de dados (a configuração antiga está no histórico do git) e definir `FRONTEND_URL`, `APP_URL` e `CORS_ALLOWED_ORIGINS` nos novos endereços. Estrutura de pastas: `backend/` e `frontend/` (PR #111).
+
+## D25: Marca Setuptech no lugar da direção HUROH
+
+**Decisão:** a 2026-12-02 a pedido do dono ("mais fiel, cantos mais retos, cores e fonte"), raios do sistema de design (8/10/14), cores e fonte (Epilogue) medidas em setup.technology; no tema escuro a ação principal passa de azul a menta.
+
+**Alternativas consideradas:** manter os raios grandes e o `system-ui` da direção HUROH (rejeitada pelo dono).
+
+**Consequências:** o pacote do sistema de design não traz paleta nem fonte, por isso a marca fica em `globals.css`. O fundo claro volta a ser mais claro do que o que o dono tinha pedido antes. As cores de férias escolhidas por cada pessoa não mudam.

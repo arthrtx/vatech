@@ -129,7 +129,7 @@ export default function CampoHora({ id, valor, onChange, required, className = "
                   type="button"
                   aria-pressed={x === h}
                   onClick={() => escolher(x, m || "00")}
-                  className={`h-8 rounded-full text-sm tabular-nums ${foco} ${x === h ? "bg-primaria font-semibold text-white" : "text-texto hover:bg-primaria-suave"}`}
+                  className={`h-8 rounded-md text-sm tabular-nums ${foco} ${x === h ? "bg-primaria font-semibold text-on-accent" : "text-texto hover:bg-primaria-suave"}`}
                 >
                   {x}
                 </button>
@@ -145,7 +145,7 @@ export default function CampoHora({ id, valor, onChange, required, className = "
                   type="button"
                   aria-pressed={x === m}
                   onClick={() => escolher(h || "00", x)}
-                  className={`h-8 rounded-full text-sm tabular-nums ${foco} ${x === m ? "bg-primaria font-semibold text-white" : "text-texto hover:bg-primaria-suave"}`}
+                  className={`h-8 rounded-md text-sm tabular-nums ${foco} ${x === m ? "bg-primaria font-semibold text-on-accent" : "text-texto hover:bg-primaria-suave"}`}
                 >
                   {x}
                 </button>

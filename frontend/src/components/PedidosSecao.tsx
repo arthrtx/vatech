@@ -42,7 +42,7 @@ export default function PedidosSecao({ id, titulo, descricao, pedidos, paraDecid
               <li>
                 <span
                   data-por-decidir
-                  className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${pendentes > 0 ? "bg-rosa-suave text-texto ring-1 ring-rosa" : "bg-trilho text-texto-suave"}`}
+                  className={`inline-flex items-center rounded-md px-3 py-1 text-sm font-semibold ${pendentes > 0 ? "bg-rosa-suave text-texto ring-1 ring-rosa" : "bg-trilho text-texto-suave"}`}
                 >
                   {pendentes > 0 ? `${pendentes} por decidir` : "Nada por decidir"}
                 </span>
