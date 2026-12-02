@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Empresa;
+use App\Models\Pedido;
 use App\Models\RegistoAtividade;
 use App\Models\Tipo;
 use App\Models\User;
@@ -152,6 +153,24 @@ it('historico:limpar apaga o antigo, mantem o recente e nao toca noutras tabelas
 
     expect(RegistoAtividade::pluck('descricao')->all())->toBe(['recente']);
     expect(User::count())->toBe($users)->and(DB::table('pedidos')->count())->toBe($pedidos);
+});
+
+it('historico:limpar apaga pedidos antigos mas guarda pendentes e aprovados que contam para as ferias', function () {
+    $u = User::factory()->create();
+    $novo = fn (string $estado, string $fim) => Pedido::create([
+        'empresa_id' => $u->empresa_id, 'user_id' => $u->id, 'tipo' => 'ferias',
+        'data_inicio' => $fim, 'data_fim' => $fim, 'estado' => $estado,
+    ])->id;
+    $recusadoAntigo = $novo('recusado', now()->subMonths(8)->toDateString());
+    $recusadoRecente = $novo('recusado', now()->subMonths(2)->toDateString());
+    $pendenteAntigo = $novo('pendente', now()->subMonths(8)->toDateString());
+    $aprovadoDoAno = $novo('aprovado', now()->subMonths(7)->toDateString());
+    $aprovadoMuitoAntigo = $novo('aprovado', now()->subYears(3)->toDateString());
+
+    $this->artisan('historico:limpar')->expectsOutputToContain('Pedidos: 2 apagados')->assertExitCode(0);
+
+    expect(Pedido::pluck('id')->sort()->values()->all())
+        ->toBe(collect([$recusadoRecente, $pendenteAntigo, $aprovadoDoAno])->sort()->values()->all());
 });
 
 it('a retencao vem de config e o comando esta agendado', function () {

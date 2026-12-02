@@ -1,5 +1,6 @@
 "use client";
 
+import AvisoLimpezaAutomatica from "@/components/AvisoLimpezaAutomatica";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
@@ -85,7 +86,10 @@ function Conteudo() {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="titulo-bento">Pedidos</h1>
+      <div className="flex flex-col gap-1">
+        <h1 className="titulo-bento">Pedidos</h1>
+        <AvisoLimpezaAutomatica o="pedidos" />
+      </div>
       {erro && (
         <p role="alert" className={erroCls}>
           {erro}

@@ -207,8 +207,8 @@ export default function AppShell({
                 <button
                   type="button"
                   aria-pressed={escuro}
-                  aria-label="Tema João"
-                  title={escuro ? "Mudar para Tema Joana" : "Mudar para Tema João"}
+                  aria-label="Tema escuro"
+                  title={escuro ? "Mudar para tema claro" : "Mudar para tema escuro"}
                   onClick={() => definirTema(escuro ? "claro" : "escuro")}
                   className={botaoTopo}
                 >
