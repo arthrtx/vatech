@@ -6,8 +6,8 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
-    dockerfilePath: ./docker/api/Dockerfile.prod
-    dockerContext: .
+    dockerfilePath: ./backend/docker/api/Dockerfile.prod
+    dockerContext: ./backend
     healthCheckPath: /up
     envVars:
       - key: APP_NAME

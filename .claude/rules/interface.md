@@ -1,7 +1,7 @@
 ---
 paths:
-  - "web/src/**/*.{ts,tsx}"
-  - "web/src/**/*.css"
+  - "frontend/src/**/*.{ts,tsx}"
+  - "frontend/src/**/*.css"
 ---
 
 # Regras de interface
@@ -14,10 +14,10 @@ Ler `docs/DESIGN.md`. É a fonte das restrições visuais, não uma sugestão.
 
 ## Obrigatório
 
-- Usar os componentes de `web/src/components/`. Criar componente novo
+- Usar os componentes de `frontend/src/components/`. Criar componente novo
   exige justificação — se algo aparece em dois sítios, é componente; se aparece
   num, é composição.
-- Tokens declarados em `@theme` no `web/src/app/globals.css` (Tailwind 4).
+- Tokens declarados em `@theme` no `frontend/src/app/globals.css` (Tailwind 4).
   **Não existe `tailwind.config.js`.**
 - Nenhuma cor, tamanho de fonte ou raio fora dos tokens definidos.
 - Uma única ação primária por ecrã.

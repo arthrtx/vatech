@@ -97,7 +97,7 @@
 
 **Contexto:** cada PC corria a sua base de dados, por isso os pedidos de uma pessoa não apareciam aos outros. Funcionários e chefe precisam de ver os mesmos dados. O Ploi (D5) custa dinheiro e não há conta da empresa para isto.
 
-**Decisão:** base de dados no **TiDB Cloud Starter** (compatível com MySQL, grátis até 5 GiB por instância), API no **Render** (plano grátis, imagem `docker/api/Dockerfile.prod`, definida em `render.yaml`), site no **Vercel** como já estava. Passos em `docs/DEPLOY.md`.
+**Decisão:** base de dados no **TiDB Cloud Starter** (compatível com MySQL, grátis até 5 GiB por instância), API no **Render** (plano grátis, imagem `backend/docker/api/Dockerfile.prod`, definida em `render.yaml`), site no **Vercel** como já estava. Passos em `docs/DEPLOY.md`.
 
 **Alternativas consideradas:**
 - Ploi: rejeitada por custo.

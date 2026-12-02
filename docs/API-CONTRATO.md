@@ -70,7 +70,7 @@ GET `/api/pedidos/pessoas` (permissao `pedir_por_outros`, senao 403) devolve 200
 Uma empresa "Empresa Demo", admin `admin@vatech.test`, funcionario `funcionario@vatech.test`; password de dev `password` (so local, nunca em producao).
 
 ## Frontend
-Next.js `web/`, variavel `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api`). Ecras (PT): `/login`, `/` (funcionario: os meus pedidos + novo pedido; admin: pedidos pendentes + aprovar/recusar), `/convite/[token]` (formulario do convidado), `/funcionarios` (admin: lista, convites, contas por autorizar). Token em memoria + localStorage. Sem setas na UI; sem cores/fontes inventadas (`TODO: token em falta`, Tailwind neutro).
+Next.js `frontend/`, variavel `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api`). Ecras (PT): `/login`, `/` (funcionario: os meus pedidos + novo pedido; admin: pedidos pendentes + aprovar/recusar), `/convite/[token]` (formulario do convidado), `/funcionarios` (admin: lista, convites, contas por autorizar). Token em memoria + localStorage. Sem setas na UI; sem cores/fontes inventadas (`TODO: token em falta`, Tailwind neutro).
 
 ## Historico de atividade (D22)
 - GET `/api/historico?tipo=&q=&pagina=` (admin): 25 por pagina, mais recentes primeiro, so da empresa do admin. `tipo` = `convite|pedido|conta|rh|estagio|ponte|presenca|definicoes|sessao` (outro valor: 422); `q` filtra descricao e nomes de actor/alvo. 200 `{data:[{id,tipo,descricao,actor:{id,nome}|null,alvo:{id,nome}|null,criado_em ISO}], meta:{pagina_atual,ultima_pagina,total}}`.

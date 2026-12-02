@@ -3,7 +3,6 @@
 .env.*
 !.env.example
 node_modules
-web
 vendor
 storage/logs/*
 storage/framework/cache/*
