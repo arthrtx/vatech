@@ -51,6 +51,14 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         run: npm install --global vercel@latest
 
+      # O site vive em frontend/: garante o "Root Directory" do projeto pela API (idempotente), sem depender do painel.
+      - name: Definir o Root Directory do projeto (frontend)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          q=""
+          case "$VERCEL_ORG_ID" in team_*) q="?teamId=$VERCEL_ORG_ID";; esac
+          curl -fsS -X PATCH "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID$q"             -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json"             -d '{"rootDirectory":"frontend"}' -o /dev/null
+
       # Corre na raiz: o "Root Directory" (frontend) vem das definições do projeto no Vercel.
       - name: Obter configuração do projeto
         if: steps.secrets.outputs.ok == 'true'
