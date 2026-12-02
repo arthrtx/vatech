@@ -105,6 +105,33 @@ export default function DashboardAdmin() {
           <FeriasPorMarcar />
 
           <BlocoEstado
+            titulo="Pedidos pendentes"
+            fonte={pedidos}
+            mensagemErro="Não foi possível carregar os pedidos. Verifique a ligação."
+            linhas={2}
+            vazio={(d) => d.length === 0}
+            vazioTitulo="Sem pedidos pendentes"
+            vazioTexto="Os novos pedidos da equipa aparecem aqui para aprovar ou recusar."
+          >
+            {(d) => (
+              <>
+                {erroAcao && <Alert tone="critical" title={erroAcao} />}
+                <PedidosAdmin
+                  semBusca
+                  pedidos={d.slice(0, MAX)}
+                  onAprovar={(id) => decidir(() => api.aprovar(id))}
+                  onRecusar={(id, motivo) => decidir(() => api.recusar(id, motivo))}
+                />
+                <Button asChild variant="outline" tone="neutral" size="sm" className="self-start">
+                  <Link href="/">Ver todos os pedidos ({d.length})</Link>
+                </Button>
+              </>
+            )}
+          </BlocoEstado>
+        </div>
+        <aside className="flex flex-col gap-6">
+          <WidgetFeriados hoje={hoje} quantos={2} />
+          <BlocoEstado
             titulo="Ausentes hoje e nos próximos 30 dias"
             fonte={agenda}
             mensagemErro="Não foi possível carregar a agenda. Verifique a ligação."
@@ -136,34 +163,6 @@ export default function DashboardAdmin() {
               </>
             )}
           </BlocoEstado>
-
-          <BlocoEstado
-            titulo="Pedidos pendentes"
-            fonte={pedidos}
-            mensagemErro="Não foi possível carregar os pedidos. Verifique a ligação."
-            linhas={2}
-            vazio={(d) => d.length === 0}
-            vazioTitulo="Sem pedidos pendentes"
-            vazioTexto="Os novos pedidos da equipa aparecem aqui para aprovar ou recusar."
-          >
-            {(d) => (
-              <>
-                {erroAcao && <Alert tone="critical" title={erroAcao} />}
-                <PedidosAdmin
-                  semBusca
-                  pedidos={d.slice(0, MAX)}
-                  onAprovar={(id) => decidir(() => api.aprovar(id))}
-                  onRecusar={(id, motivo) => decidir(() => api.recusar(id, motivo))}
-                />
-                <Button asChild variant="outline" tone="neutral" size="sm" className="self-start">
-                  <Link href="/">Ver todos os pedidos ({d.length})</Link>
-                </Button>
-              </>
-            )}
-          </BlocoEstado>
-        </div>
-        <aside className="flex flex-col gap-6">
-          <WidgetFeriados hoje={hoje} quantos={2} />
         </aside>
       </div>
     </div>

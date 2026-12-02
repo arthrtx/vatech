@@ -553,7 +553,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
           </div>
         </div>
 
-        <aside aria-label="Legenda" className="flex flex-col gap-4 2xl:sticky 2xl:top-4">
+        <aside aria-label="Legenda" className="flex flex-col gap-4 2xl:sticky 2xl:top-20">
           <div className="overflow-hidden rounded-cartao bg-painel/55 shadow-suave ring-1 ring-white/70 backdrop-blur-xl dark:ring-white/10">
             <table className="w-full border-collapse text-sm">
               <thead>

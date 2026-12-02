@@ -74,7 +74,7 @@ function Conteudo() {
           />
         </div>
         {painel && (
-          <aside aria-label="Simulação do pedido" className="min-w-0 xl:sticky xl:top-4 xl:w-[26rem] xl:shrink-0 xl:self-start xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto scroll-fino">
+          <aside aria-label="Simulação do pedido" className="min-w-0 xl:sticky xl:top-20 xl:flex xl:max-h-[calc(100dvh-6rem)] xl:w-[26rem] xl:shrink-0 xl:flex-col xl:self-start">
             <SimulacaoPainel
               simulacao={simulacao}
               intervalo={intervalo}

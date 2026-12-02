@@ -117,9 +117,9 @@ export default function SimulacaoPainel({ simulacao: s, intervalo, aoMudarInterv
       onKeyDown={(e) => {
         if (e.key === "Escape" && destaque) aoDestacar(null);
       }}
-      className="flex min-w-0 flex-col gap-4 rounded-cartao border-2 border-dashed border-texto bg-painel p-4 sm:p-5 print:hidden"
+      className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-cartao border-2 border-dashed border-texto bg-painel print:hidden"
     >
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-linha p-4 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar nome={nome} id={s.user} className="h-12 w-12 text-base" />
           <div className="min-w-0">
@@ -134,120 +134,124 @@ export default function SimulacaoPainel({ simulacao: s, intervalo, aoMudarInterv
         </Link>
       </header>
 
-      <p className="text-sm">
-        {tipos[s.tipo]} · {formatarData(intervalo.de)} a {formatarData(intervalo.ate)} · {uteis} {uteis === 1 ? "dia útil" : "dias úteis"}
-      </p>
+      {/* Só o corpo rola: o cabeçalho e os cantos do cartão ficam sempre à vista. */}
+      <div className="scroll-fino flex min-h-0 flex-col gap-4 p-4 sm:p-5 xl:overflow-y-auto">
 
-      <div
-        role="status"
-        aria-live="polite"
-        className={`rounded-cartao border p-4 ${n > 0 ? "border-rosa bg-rosa-suave" : "border-transparent bg-primaria-suave"}`}
-      >
-        <p className="text-xl font-semibold leading-tight text-texto">
-          {n > 0 ? `Sobreposição com ${n} ${n === 1 ? "pessoa" : "pessoas"}` : "Sem conflitos"}
+        <p className="text-sm">
+          {tipos[s.tipo]} · {formatarData(intervalo.de)} a {formatarData(intervalo.ate)} · {uteis} {uteis === 1 ? "dia útil" : "dias úteis"}
         </p>
-        <p className="mt-1 text-sm text-texto">
-          {n > 0
-            ? `${diasComConflito} ${diasComConflito === 1 ? "dia afetado" : "dias afetados"} em ${dias.length}.`
-            : dias.length
-              ? "Mais ninguém está fora nestes dias."
-              : `Nenhum dia desta simulação cai em ${ano}.`}
-        </p>
-        {n > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Pessoas ausentes">
-            {[...outros.values()].map((p) => (
-              <li key={quemE(p)} className="inline-flex items-center gap-1.5 rounded-full bg-painel px-2.5 py-1 text-xs font-medium text-texto">
-                <Avatar nome={p.user?.nome ?? "?"} id={p.user?.id ?? 0} className="h-5 w-5 text-[0.625rem]" />
-                {p.user?.nome ?? "Alguém"}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
 
-      <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-2 p-0 text-sm font-semibold">Datas da simulação</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="sim-de" className={label}>
-              Início
-            </label>
-            <CampoData id="sim-de" valor={intervalo.de} onChange={(v) => v && aoMudarIntervalo({ de: v, ate: intervalo.ate < v ? v : intervalo.ate })} />
-          </div>
-          <div>
-            <label htmlFor="sim-ate" className={label}>
-              Fim
-            </label>
-            <CampoData id="sim-ate" valor={intervalo.ate} min={intervalo.de} onChange={(v) => v && aoMudarIntervalo({ de: intervalo.de, ate: v })} />
-          </div>
-        </div>
-        <button type="button" disabled={original} onClick={() => aoMudarIntervalo({ de: s.de, ate: s.ate })} className={`${botaoSec} mt-3`}>
-          Repor datas do pedido
-        </button>
-      </fieldset>
-
-      <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-2 p-0 text-sm font-semibold">O que contar</legend>
-        <div className="flex flex-wrap gap-2">
-          {camadas.map((c) => (
-            <button
-              key={c.chave}
-              type="button"
-              aria-pressed={ligadas[c.chave]}
-              onClick={() => setLigadas((l) => ({ ...l, [c.chave]: !l[c.chave] }))}
-              className={`${chipBase} ${ligadas[c.chave] ? "border-primaria bg-primaria font-semibold text-white hover:bg-primaria-forte" : "border-linha-forte bg-painel font-medium text-texto hover:bg-primaria-suave"}`}
-            >
-              {c.rotulo}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-texto-suave">Os pedidos aprovados e pendentes entram no veredicto; as pontes e os aniversários só aparecem no dia a dia.</p>
-      </fieldset>
-
-      {sel && (
         <div
-          ref={detalhe}
-          tabIndex={-1}
-          role="group"
-          aria-labelledby="sim-detalhe"
-          className="flex flex-col gap-2 rounded-cartao bg-campo p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria motion-safe:animate-subir"
+          role="status"
+          aria-live="polite"
+          className={`rounded-cartao border p-4 ${n > 0 ? "border-rosa bg-rosa-suave" : "border-transparent bg-primaria-suave"}`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="sim-detalhe" className="text-base font-semibold">
-              {nomeDoDia(sel.iso)}
-            </h3>
-            <button type="button" onClick={() => aoDestacar(null)} className={`${botaoSec} min-h-9 px-3 py-1`}>
-              Limpar destaque
-            </button>
-          </div>
-          <p className="text-sm">
-            {sel.iso >= intervalo.de && sel.iso <= intervalo.ate ? "Dentro da simulação. " : "Fora da simulação. "}
-            {ausentesNoDia === 0 ? "Ninguém ausente." : ausentesNoDia === 1 ? "1 pessoa ausente." : `${ausentesNoDia} pessoas ausentes.`}
+          <p className="text-xl font-semibold leading-tight text-texto">
+            {n > 0 ? `Sobreposição com ${n} ${n === 1 ? "pessoa" : "pessoas"}` : "Sem conflitos"}
           </p>
-          {sel.pedidos.length > 0 && (
-            <ul className="flex flex-col gap-1.5 text-sm" aria-label="Ausentes neste dia">
-              {sel.pedidos.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center gap-2">
-                  <Avatar nome={p.user?.nome ?? "?"} id={p.user?.id ?? 0} className="h-6 w-6 text-xs" />
-                  <span className="font-medium">{p.user?.nome ?? "Alguém"}</span>
-                  <span>{tipos[p.tipo]}</span>
-                  <EtiquetaEstado estado={p.estado} />
+          <p className="mt-1 text-sm text-texto">
+            {n > 0
+              ? `${diasComConflito} ${diasComConflito === 1 ? "dia afetado" : "dias afetados"} em ${dias.length}.`
+              : dias.length
+                ? "Mais ninguém está fora nestes dias."
+                : `Nenhum dia desta simulação cai em ${ano}.`}
+          </p>
+          {n > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Pessoas ausentes">
+              {[...outros.values()].map((p) => (
+                <li key={quemE(p)} className="inline-flex items-center gap-1.5 rounded-full bg-painel px-2.5 py-1 text-xs font-medium text-texto">
+                  <Avatar nome={p.user?.nome ?? "?"} id={p.user?.id ?? 0} className="h-5 w-5 text-[0.625rem]" />
+                  {p.user?.nome ?? "Alguém"}
                 </li>
               ))}
             </ul>
           )}
-          <Chips dia={{ ...sel, pedidos: [] }} vazio="" />
         </div>
-      )}
 
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold">Dia a dia</h3>
-        {(intervalo.de < de || intervalo.ate > ate) && <p className="text-sm text-texto-suave">Dia a dia, só os dias de {ano}.</p>}
-        {dias.length > 0 && <SimulacaoDias dias={dias} destaque={destaque} aoDestacar={aoDestacar} />}
-        <p className="text-xs text-texto-suave">Escolhe um dia para ver o detalhe. Com as teclas de seta passas de um dia ao outro e Esc limpa o destaque.</p>
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="mb-2 p-0 text-sm font-semibold">Datas da simulação</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="sim-de" className={label}>
+                Início
+              </label>
+              <CampoData id="sim-de" valor={intervalo.de} onChange={(v) => v && aoMudarIntervalo({ de: v, ate: intervalo.ate < v ? v : intervalo.ate })} />
+            </div>
+            <div>
+              <label htmlFor="sim-ate" className={label}>
+                Fim
+              </label>
+              <CampoData id="sim-ate" valor={intervalo.ate} min={intervalo.de} onChange={(v) => v && aoMudarIntervalo({ de: intervalo.de, ate: v })} />
+            </div>
+          </div>
+          <button type="button" disabled={original} onClick={() => aoMudarIntervalo({ de: s.de, ate: s.ate })} className={`${botaoSec} mt-3`}>
+            Repor datas do pedido
+          </button>
+        </fieldset>
+
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="mb-2 p-0 text-sm font-semibold">O que contar</legend>
+          <div className="flex flex-wrap gap-2">
+            {camadas.map((c) => (
+              <button
+                key={c.chave}
+                type="button"
+                aria-pressed={ligadas[c.chave]}
+                onClick={() => setLigadas((l) => ({ ...l, [c.chave]: !l[c.chave] }))}
+                className={`${chipBase} ${ligadas[c.chave] ? "border-primaria bg-primaria font-semibold text-white hover:bg-primaria-forte" : "border-linha-forte bg-painel font-medium text-texto hover:bg-primaria-suave"}`}
+              >
+                {c.rotulo}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-texto-suave">Os pedidos aprovados e pendentes entram no veredicto; as pontes e os aniversários só aparecem no dia a dia.</p>
+        </fieldset>
+
+        {sel && (
+          <div
+            ref={detalhe}
+            tabIndex={-1}
+            role="group"
+            aria-labelledby="sim-detalhe"
+            className="flex flex-col gap-2 rounded-cartao bg-campo p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria motion-safe:animate-subir"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="sim-detalhe" className="text-base font-semibold">
+                {nomeDoDia(sel.iso)}
+              </h3>
+              <button type="button" onClick={() => aoDestacar(null)} className={`${botaoSec} min-h-9 px-3 py-1`}>
+                Limpar destaque
+              </button>
+            </div>
+            <p className="text-sm">
+              {sel.iso >= intervalo.de && sel.iso <= intervalo.ate ? "Dentro da simulação. " : "Fora da simulação. "}
+              {ausentesNoDia === 0 ? "Ninguém ausente." : ausentesNoDia === 1 ? "1 pessoa ausente." : `${ausentesNoDia} pessoas ausentes.`}
+            </p>
+            {sel.pedidos.length > 0 && (
+              <ul className="flex flex-col gap-1.5 text-sm" aria-label="Ausentes neste dia">
+                {sel.pedidos.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center gap-2">
+                    <Avatar nome={p.user?.nome ?? "?"} id={p.user?.id ?? 0} className="h-6 w-6 text-xs" />
+                    <span className="font-medium">{p.user?.nome ?? "Alguém"}</span>
+                    <span>{tipos[p.tipo]}</span>
+                    <EtiquetaEstado estado={p.estado} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Chips dia={{ ...sel, pedidos: [] }} vazio="" />
+          </div>
+        )}
+
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Dia a dia</h3>
+          {(intervalo.de < de || intervalo.ate > ate) && <p className="text-sm text-texto-suave">Dia a dia, só os dias de {ano}.</p>}
+          {dias.length > 0 && <SimulacaoDias dias={dias} destaque={destaque} aoDestacar={aoDestacar} />}
+          <p className="text-xs text-texto-suave">Escolhe um dia para ver o detalhe. Com as teclas de seta passas de um dia ao outro e Esc limpa o destaque.</p>
+        </div>
+
+        <p className="text-xs text-texto-suave">É só uma pré-visualização: nada é guardado. Os compromissos não estão incluídos: o calendário anual não os carrega.</p>
       </div>
-
-      <p className="text-xs text-texto-suave">É só uma pré-visualização: nada é guardado. Os compromissos não estão incluídos: o calendário anual não os carrega.</p>
     </section>
   );
 }
