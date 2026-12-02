@@ -11,9 +11,9 @@
 
 name: Deploy web (Vercel)
 
+# Desligado (2026-12-02): o projecto corre só local até alguém o alocar noutro sítio.
+# Para reactivar, voltar a pôr `push: branches: [main]` e recriar os secrets do Vercel.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
