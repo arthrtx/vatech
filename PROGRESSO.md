@@ -6,7 +6,7 @@
 ## Estado actual
 Versão funcional completa para uso interno, só website (D2; o Electron foi removido, #31/#35). **Projeto só local desde a D24, sem produção online**; outra pessoa vai alojar. Local: web em `http://localhost:3000`, API em `:8000`, emails de dev no Mailpit (`docker-compose.yml`). Código em `frontend/` (Next.js) e `backend/` (Laravel). Em `main`: login, contas por convite do admin com aprovação (#101, D9; substitui o cadastro próprio do #89), funcionários só de leitura para o admin (cada pessoa gere a sua conta), erros da API em português (#87), pedidos com aprovação, agenda da equipa com privacidade para colegas (D7), dashboard para admin e funcionário, filtros e pesquisa global, menu lateral de ícones, paleta Setuptech, Definições editáveis (`PUT /api/me`, palavra-passe atual exigida) e API com opcache. CI (Pint + Pest, web) no GitHub Actions. Depois: data de nascimento e aniversários na agenda, anexos com pré-visualização (#77), pedido urgente, limites de dias por tipo e cúmulo de férias/ausências/licenças (#80, #83), pontes da empresa, ecrãs sem altura fixa em janelas baixas. Limpeza das issues abertas fundida nos PRs #84 e #86 (#7, #9, #10, #11, #17, #24); #12 fechada e #85 fechada como não reproduzível. Mais recente: permissões delegáveis (D23), tipos personalizados, histórico de atividade, estágio, pontes e fichas de RH (#104–#109), redesign fase 2 (#110), temas claro/escuro e limpeza automática aos 6 meses (#112), layout da simulação no calendário e «Ausentes» na coluna lateral do dashboard (#118). Sem issues nem PRs abertos.
 
-Pendente: contacto nos termos (`TODO: contacto em falta`) e revisão dos termos genéricos. Para quem alojar: SMTP (`MAIL_*`; sem ele os convites não chegam por email e o admin copia o link), `FRONTEND_URL`, `APP_URL` e `CORS_ALLOWED_ORIGINS`. Do lado do utilizador (D24): guardar o dump do TiDB fora do repo (tem dados pessoais), depois apagar o TiDB, suspender `vatech-api` no Render e apagar o projeto no Vercel.
+Pendente: contacto nos termos (`TODO: contacto em falta`) e revisão dos termos genéricos. Para quem alojar: SMTP (`MAIL_*`; sem ele os convites não chegam por email e o admin copia o link), `FRONTEND_URL`, `APP_URL` e `CORS_ALLOWED_ORIGINS`. Do lado do utilizador (D24): suspender `vatech-api` no Render e apagar o projeto no Vercel.
 
 ## Workflows
 tipo: [aplicacao]
@@ -25,7 +25,7 @@ tipo: [aplicacao]
 | E1 Fundacao (scaffold+CI+hooks) | ✅ 2026-11-18 | scaffold, CI verde, hooks (#5) e PRs a fundir com CI verde |
 | E2 Design (via: directo)        | ✅ 2026-11-19 | redesenho (#44), paleta Setuptech (#47), filtros (#45), dashboard (#42) |
 | E3 Ponto de situacao            | ⬜ | não feito formalmente |
-| E4 Desenvolvimento (ondas)      | ⏳ | PRs fundidos até #118; sem issues nem PRs abertos |
+| E4 Desenvolvimento (ondas)      | ⏳ | PRs fundidos até #120; sem issues nem PRs abertos |
 | Producao                        | ⬜ | sem produção (D24) |
 
 ## Ondas (preenchido na E4)
@@ -33,6 +33,7 @@ tipo: [aplicacao]
 |---|---|---|---|
 
 ## Diario (mais recente primeiro)
+- 2026-12-02 · Windows · PRs #119 (PROGRESSO) e #120 (limpeza: imagens repetidas, referências juntas em `docs/referencias-design/`, README) fundidos
 - 2026-12-02 · commit `e119455` na `main` (mariaSantos): correções dos defeitos do teste geral na API, no site e no telemóvel
 - 2026-12-02 · Windows · PR #118 fundido: a simulação do calendário faz scroll dentro do cartão com cabeçalho fixo; painel e legenda ficam abaixo da barra superior; «Ausentes» passa para a coluna lateral do dashboard do admin
 - 2026-12-02 · Windows · projecto só local (D24): removidos render.yaml, Dockerfile.prod, entrypoint-prod.sh, deploy-web.yml, vercel.json, docs/DEPLOY.md e iniciar.bat; Vercel, TiDB e Render a desligar pelo utilizador (cópia dos dados antes)
