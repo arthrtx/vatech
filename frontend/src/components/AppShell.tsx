@@ -113,6 +113,7 @@ export default function AppShell({
     { href: "/", texto: user.papel === "admin" ? "Pedidos" : "Os meus pedidos", Icone: IconePedidos },
     { href: "/agenda", texto: "Agenda", Icone: IconeAgendaMenu },
     { href: "/calendario", texto: "Calendário", Icone: IconeCalendario },
+    { href: "/horario", texto: "Horário", Icone: IconeRelogio },
   ];
   if (temPermissao(user, "convidar_pessoas")) {
     links.push({ href: "/funcionarios", texto: "Funcionários", Icone: IconeFuncionarios });
