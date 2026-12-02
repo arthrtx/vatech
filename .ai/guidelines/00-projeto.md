@@ -15,7 +15,7 @@ Detalhe em `docs/PRD.md`.
 
 - `backend/`: **Laravel 13** (API, Sanctum por tokens) + **Filament v5** (backoffice do super-admin)
 - `frontend/`: **Next.js 16** (frontend da app; projecto Node independente)
-- BD: **MySQL 8.4** em dev e produção (phpMyAdmin). Deploy: Vercel + Render + TiDB (D8; `docs/DEPLOY.md`)
+- BD: **MySQL 8.4** (phpMyAdmin). Só local, sem produção online (D24)
 
 ## Comandos
 
