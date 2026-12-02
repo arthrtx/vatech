@@ -14,9 +14,9 @@ services:
       interval: 5s
       retries: 10
   api:
-    build: ./docker/api
+    build: ./backend/docker/api
     working_dir: /app
-    volumes: [".:/app"]
+    volumes: ["./backend:/app"]
     ports: ["8000:8000"]
     environment:
       DB_HOST: mysql

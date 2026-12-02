@@ -28,7 +28,7 @@
 
 ## Tokens
 
-Medidos (pixel) nas referências que o Arthur enviou a 19/11/2026: dashboard claro em lilás e dashboard escuro em azul. Aplicado o claro; o escuro em azul fica como base para o tema escuro. Declarados em `web/src/app/globals.css` (`@theme`).
+Medidos (pixel) nas referências que o Arthur enviou a 19/11/2026: dashboard claro em lilás e dashboard escuro em azul. Aplicado o claro; o escuro em azul fica como base para o tema escuro. Declarados em `frontend/src/app/globals.css` (`@theme`).
 
 | Token | Valor | Origem |
 |---|---|---|

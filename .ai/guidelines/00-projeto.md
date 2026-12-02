@@ -13,18 +13,18 @@ Detalhe em `docs/PRD.md`.
 
 ## Estrutura
 
-- Raiz: **Laravel 13** (API, Sanctum por tokens) + **Filament v5** (backoffice do super-admin)
-- `web/`: **Next.js 16** (frontend da app; projecto Node independente)
+- `backend/`: **Laravel 13** (API, Sanctum por tokens) + **Filament v5** (backoffice do super-admin)
+- `frontend/`: **Next.js 16** (frontend da app; projecto Node independente)
 - BD: **MySQL 8.4** em dev e produção (phpMyAdmin). Deploy: Vercel + Render + TiDB (D8; `docs/DEPLOY.md`)
 
 ## Comandos
 
-**Laravel (raiz)**
+**Laravel (`backend/`)**
 - Testes: `php artisan test` · um só: `--filter=<nome>`
 - Formatação: `./vendor/bin/pint`
 - Dev: `php artisan serve` (porta 8000); `composer run dev` é só um atalho para o mesmo
 
-**Next.js (`web/`)**
+**Next.js (`frontend/`)**
 - Lint: `npm run lint` · Tipos: `npx next typegen && npx tsc --noEmit`
 - Dev: `npm run dev` (porta 3000) · Build: `npm run build`
 

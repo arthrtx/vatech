@@ -27,8 +27,8 @@ if errorlevel 1 (
 )
 
 echo.
-echo === dependencias do web ===
-pushd web
+echo === dependencias do frontend ===
+pushd frontend
 if not exist node_modules (call npm ci) else (call npm install --no-audit --no-fund)
 popd
 
@@ -46,7 +46,7 @@ if errorlevel 1 (
     rem Sem /MIR: preserva vendor/ e .env da copia. O web nao e preciso na API.
     set "API_DIR=%USERPROFILE%\vatech-api"
     echo A copiar a API para %API_DIR% ...
-    robocopy "%~dp0." "%API_DIR%" /E /XD node_modules .next .git web "Ideias e inspirações" /XF *.log /NFL /NDL /NJH /NJS /NP >nul
+    robocopy "%~dp0." "%API_DIR%" /E /XD node_modules .next .git frontend "Ideias e inspirações" /XF *.log /NFL /NDL /NJH /NJS /NP >nul
     if errorlevel 8 (
       echo [erro] falhou a copia para %API_DIR% - a saltar a API.
     ) else (
@@ -61,7 +61,7 @@ echo.
 echo === a iniciar o web (porta 3000) ===
 echo API em http://localhost:8000 (a primeira vez demora, a migrar a base de dados).
 echo Conta de desenvolvimento: ver README.md
-start "vatech web" cmd /k "cd /d %~dp0web && npm run dev"
+start "vatech web" cmd /k "cd /d %~dp0frontend && npm run dev"
 
 echo A abrir http://localhost:3000 no browser (o web pode demorar uns segundos a arrancar).
 timeout /t 8 /nobreak >nul

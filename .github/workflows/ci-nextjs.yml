@@ -1,4 +1,4 @@
-# CI Next.js 16 (web/): lint, tipos, testes e build.
+# CI Next.js 16 (frontend/): lint, tipos, testes e build.
 #
 # O gate estático prova que COMPILA, não que FUNCIONA: o eslint não é opcional
 # (`react/jsx-no-undef` é o único que apanha identificadores indefinidos).
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: frontend
 
     steps:
       - uses: actions/checkout@v7
@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci
 

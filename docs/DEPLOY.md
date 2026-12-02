@@ -13,6 +13,8 @@ browser -> site (Vercel) -> API (Render) -> base de dados (TiDB)
 3. Em **Connect**, gerar a palavra-passe e anotar host, porta (4000), utilizador e palavra-passe.
 4. No **SQL Editor**, correr `CREATE DATABASE vatech;`.
 
+**Estrutura de pastas:** a API vive em `backend/` e o site em `frontend/`. No Render, o `render.yaml` já aponta para `backend/docker/api/Dockerfile.prod` com contexto `backend`. No Vercel, **Settings > General > Root Directory** tem de ser `frontend`.
+
 ## 2. API (Render)
 
 1. Criar conta em render.com com o GitHub e dar acesso ao repositório `arthrtx/vatech`.
@@ -46,7 +48,7 @@ No plano grátis (Hobby) o Vercel só publica commits do dono da conta. O workfl
 Passos manuais, feitos uma vez pelo dono da conta Vercel:
 
 1. No Vercel, **Settings > Tokens**: criar um token. Nunca o colar em conversas nem em ficheiros.
-2. Em `web/`, correr `vercel link` e ler `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` de `.vercel/project.json` (a pasta `.vercel` não vai para o git).
+2. Em `frontend/`, correr `vercel link` e ler `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` de `.vercel/project.json` (a pasta `.vercel` não vai para o git).
 3. No GitHub, **Settings > Secrets and variables > Actions**: criar `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID`.
 4. No Vercel, **Settings > Git**: desligar o deploy automático (senão cada push gera dois deploys).
 

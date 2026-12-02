@@ -1,6 +1,6 @@
 # vatech
 
-Gestão de férias, ausências e licenças da equipa. Só website: Next.js (`web/`) a falar com uma API Laravel (raiz do repositório), base de dados MySQL.
+Gestão de férias, ausências e licenças da equipa. Só website: Next.js (`frontend/`) a falar com uma API Laravel (`backend/`), base de dados MySQL.
 
 ## Usar
 

@@ -1,4 +1,4 @@
-# Deploy do site (web/) para o Vercel pela CLI, a cada push na main.
+# Deploy do site (frontend/) para o Vercel pela CLI, a cada push na main.
 #
 # Porque existe: no plano grátis (Hobby) o Vercel só aceita deploys de commits do dono da conta,
 # e uma colaboradora não consegue publicar. Aqui o deploy é pedido com o token do dono, por isso
@@ -51,7 +51,7 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         run: npm install --global vercel@latest
 
-      # Corre na raiz: o "Root Directory" (web) vem das definições do projeto no Vercel.
+      # Corre na raiz: o "Root Directory" (frontend) vem das definições do projeto no Vercel.
       - name: Obter configuração do projeto
         if: steps.secrets.outputs.ok == 'true'
         run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
