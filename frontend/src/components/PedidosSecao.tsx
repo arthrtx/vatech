@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Pedido } from "@/lib/api";
 import { estados } from "@/lib/rotulos";
+import { Card, CardBody, CardHeader } from "@/design-system/layout";
 import EtiquetaEstado from "./EtiquetaEstado";
 
 interface Props {
@@ -23,10 +24,11 @@ export default function PedidosSecao({ id, titulo, descricao, pedidos, paraDecid
   const pendentes = pedidos.filter((p) => p.estado === "pendente").length;
   const mostrarContagens = !(carregando && pedidos.length === 0);
   return (
-    <section aria-labelledby={`${id}-titulo`} data-bloco={id} className="flex flex-col gap-5 rounded-painel border border-linha bg-campo p-4 sm:p-6">
-      <header className="flex flex-col gap-3 border-b border-linha pb-5">
+    <Card asChild>
+    <section aria-labelledby={`${id}-titulo`} data-bloco={id}>
+      <CardHeader padding="compact" className="gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id={`${id}-titulo`} className="text-xl font-bold tracking-tight">
+          <h2 id={`${id}-titulo`} className="text-md font-semibold text-text-1">
             {titulo}
           </h2>
           {mostrarContagens && (
@@ -59,8 +61,9 @@ export default function PedidosSecao({ id, titulo, descricao, pedidos, paraDecid
             )}
           </ul>
         )}
-      </header>
-      {children}
+      </CardHeader>
+      <CardBody padding="compact" className="flex flex-col gap-4">{children}</CardBody>
     </section>
+    </Card>
   );
 }
