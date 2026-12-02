@@ -25,7 +25,7 @@ tipo: [aplicacao]
 | E1 Fundacao (scaffold+CI+hooks) | ✅ 2026-11-18 | scaffold, CI verde, hooks (#5) e PRs a fundir com CI verde |
 | E2 Design (via: directo)        | ✅ 2026-11-19 | redesenho (#44), paleta Setuptech (#47), filtros (#45), dashboard (#42) |
 | E3 Ponto de situacao            | ⬜ | não feito formalmente |
-| E4 Desenvolvimento (ondas)      | ⏳ | PRs fundidos até #120; sem issues nem PRs abertos |
+| E4 Desenvolvimento (ondas)      | ⏳ | PRs fundidos até #121; sem issues nem PRs abertos |
 | Producao                        | ⬜ | sem produção (D24) |
 
 ## Ondas (preenchido na E4)
@@ -33,6 +33,8 @@ tipo: [aplicacao]
 |---|---|---|---|
 
 ## Diario (mais recente primeiro)
+- 2026-12-02 · Windows · apagados `design-system/board`, `design-system/calendar` e `docs/referencias-design/`, sem uso
+- 2026-12-02 · Windows · PR #121 fundido: sem scroll horizontal no calendário em telemóvel
 - 2026-12-02 · Windows · PRs #119 (PROGRESSO) e #120 (limpeza: imagens repetidas, referências juntas em `docs/referencias-design/`, README) fundidos
 - 2026-12-02 · commit `e119455` na `main` (mariaSantos): correções dos defeitos do teste geral na API, no site e no telemóvel
 - 2026-12-02 · Windows · PR #118 fundido: a simulação do calendário faz scroll dentro do cartão com cabeçalho fixo; painel e legenda ficam abaixo da barra superior; «Ausentes» passa para a coluna lateral do dashboard do admin

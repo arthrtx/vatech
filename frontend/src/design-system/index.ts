@@ -16,5 +16,3 @@ export * from './layout';
 export * from './data';
 export * from './overlays';
 export * from './shell';
-export * from './calendar';
-export * from './board';
