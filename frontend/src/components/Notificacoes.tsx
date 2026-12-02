@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, type User } from "@/lib/api";
-import { carregar, detetar, guardar, type EstadoNotificacoes } from "@/lib/notificacoes";
+import { hojeIso } from "@/lib/agenda";
+import { carregar, detetar, detetarPontes, guardar, type EstadoNotificacoes } from "@/lib/notificacoes";
 import { IconeSino } from "./Icones";
 
 const INTERVALO = 15000;
@@ -15,7 +16,7 @@ const hora = (iso: string) => {
   return `${dia} · ${h}`;
 };
 
-/** Sino da barra de topo: avisa de pedidos novos (admin) ou decididos (funcionário), com histórico. */
+/** Sino da barra de topo: avisa de pedidos novos (admin), decididos e pontes marcadas (funcionário), com histórico. */
 export default function Notificacoes({ user, className }: { user: Pick<User, "id" | "papel" | "permissoes">; className: string }) {
   const router = useRouter();
   const [estado, setEstado] = useState<EstadoNotificacoes>({ snapshot: null, itens: [] });
@@ -43,6 +44,13 @@ export default function Notificacoes({ user, className }: { user: Pick<User, "id
       try {
         const pedidos = await api.pedidos();
         if (vivo && pronto.current) aplicar(detetar(atual.current, pedidos, user));
+      } catch {
+        // sem rede: tenta na próxima volta
+      }
+      if (user.papel === "admin") return;
+      try {
+        const pontes = await api.pontes();
+        if (vivo && pronto.current) aplicar(detetarPontes(atual.current, pontes, user, hojeIso()));
       } catch {
         // sem rede: tenta na próxima volta
       }
