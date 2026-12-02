@@ -46,7 +46,7 @@ if errorlevel 1 (
     rem Sem /MIR: preserva vendor/ e .env da copia. O web nao e preciso na API.
     set "API_DIR=%USERPROFILE%\vatech-api"
     echo A copiar a API para %API_DIR% ...
-    robocopy "%~dp0." "%API_DIR%" /E /XD node_modules .next .git frontend "Ideias e inspirações" /XF *.log /NFL /NDL /NJH /NJS /NP >nul
+    robocopy "%~dp0." "%API_DIR%" /E /XD node_modules .next .git frontend /XF *.log /NFL /NDL /NJH /NJS /NP >nul
     if errorlevel 8 (
       echo [erro] falhou a copia para %API_DIR% - a saltar a API.
     ) else (
