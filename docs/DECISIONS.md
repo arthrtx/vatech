@@ -313,3 +313,11 @@ Acrescentadas `apagar_pedidos` e `apagar_pessoas` ao catalogo (grupo `gestao`, f
 **Alternativas consideradas:** manter os raios grandes e o `system-ui` da direção HUROH (rejeitada pelo dono).
 
 **Consequências:** o pacote do sistema de design não traz paleta nem fonte, por isso a marca fica em `globals.css`. O fundo claro volta a ser mais claro do que o que o dono tinha pedido antes. As cores de férias escolhidas por cada pessoa não mudam.
+
+## D26: Azul nos botões e no menu, como no Xavier
+
+**Decisão:** a 2026-12-02 a pedido do dono, botões principais e item ativo do menu usam o azul por omissão do pacote Xavier (`contract.css`); o contador de notificações usa o vermelho de alerta do pacote. Menu, barra superior e pesquisa ficam maiores (medidas escolhidas a olho). O logótipo perde o fundo escuro; no tema claro a parte branca passa a `#1a181e`.
+
+**Alternativas consideradas:** manter os botões nas cores da marca (D25).
+
+**Consequências:** substitui a D25 só nos botões principais; o resto da marca mantém-se. O login continua com o logótipo original.
