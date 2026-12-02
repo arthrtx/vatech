@@ -32,7 +32,7 @@ export default function CampoBusca({ id, rotulo, valor, onChange, placeholder = 
         ref={ref}
         type="search"
         autoComplete="off"
-        className="h-11 w-full rounded-full border border-linha-forte bg-painel pl-10 pr-20 text-base text-texto placeholder:text-texto-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-11 w-full rounded-md border border-linha-forte bg-painel pl-10 pr-20 text-base text-texto placeholder:text-texto-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria [&::-webkit-search-cancel-button]:appearance-none"
         placeholder={placeholder}
         value={valor}
         onChange={(e) => onChange(e.target.value)}
@@ -44,7 +44,7 @@ export default function CampoBusca({ id, rotulo, valor, onChange, placeholder = 
             onChange("");
             ref.current?.focus();
           }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-3 py-1 text-sm text-texto-suave hover:bg-primaria-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-3 py-1 text-sm text-texto-suave hover:bg-primaria-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria"
         >
           Limpar
         </button>

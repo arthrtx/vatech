@@ -677,7 +677,7 @@ function LinhaHorario({
           <p className="text-sm text-texto-suave">{textoHorario(p.efectivo)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-linha-forte px-2.5 py-0.5 text-xs text-texto-suave">
+          <span className="rounded-md border border-linha-forte px-2.5 py-0.5 text-xs text-texto-suave">
             {personalizado ? "Personalizado" : "Segue a empresa"}
           </span>
           {!aEditar && (

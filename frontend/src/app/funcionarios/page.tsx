@@ -126,9 +126,9 @@ function Conteudo() {
                 type="button"
                 aria-pressed={filtro === f.valor}
                 onClick={() => setFiltro(f.valor)}
-                className={`min-h-9 rounded-full border px-4 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria ${
+                className={`min-h-9 rounded-md border px-4 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria ${
                   filtro === f.valor
-                    ? "border-primaria bg-primaria text-white"
+                    ? "border-primaria bg-primaria text-on-accent"
                     : "border-linha-forte bg-painel text-texto hover:bg-primaria-suave"
                 }`}
               >

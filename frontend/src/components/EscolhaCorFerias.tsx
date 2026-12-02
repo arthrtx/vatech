@@ -11,7 +11,7 @@ export const paleta = [
   { chave: "violeta", rotulo: "Violeta", cheia: "bg-violeta", suave: "bg-violeta/40", anel: "border-violeta", texto: "text-texto" },
   { chave: "laranja", rotulo: "Laranja", cheia: "bg-laranja", suave: "bg-laranja/40", anel: "border-laranja", texto: "text-texto" },
   { chave: "pessego", rotulo: "Pêssego", cheia: "bg-pessego", suave: "bg-pessego/40", anel: "border-pessego", texto: "text-texto" },
-  { chave: "escuro", rotulo: "Escuro", cheia: "bg-primaria", suave: "bg-primaria/30", anel: "border-primaria", texto: "text-white" },
+  { chave: "escuro", rotulo: "Escuro", cheia: "bg-primaria", suave: "bg-primaria/30", anel: "border-primaria", texto: "text-on-accent" },
 ] as const;
 
 export type CorPaleta = (typeof paleta)[number];

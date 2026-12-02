@@ -27,28 +27,19 @@
 
 ## Tokens
 
-Medidos (pixel) nas referências que o Arthur enviou a 19/11/2026: dashboard claro em lilás e dashboard escuro em azul. Aplicado o claro; o escuro em azul fica como base para o tema escuro. Declarados em `frontend/src/app/globals.css` (`@theme`).
+Desde 2026-12-02 (D25) a marca é a da Setuptech e substitui a direção HUROH nas cores, nos raios e na fonte; onde os princípios acima falam de cantos muito arredondados ou gradientes, vale esta secção. Forma e espaço vêm do sistema de design (`frontend/src/design-system`); cores e fonte foram medidas em setup.technology e declaradas em `frontend/src/app/globals.css`.
 
-| Token | Valor | Origem |
+| Token | Claro | Escuro |
 |---|---|---|
-| `fundo` | `#cfd5e5` | medido (moldura à volta do painel) |
-| `painel` | `#ffffff` | medido |
-| `campo` | `#f3f3f3` | medido (caixa de pesquisa) |
-| `trilho` / `linha` | `#e8e9ed` | medido (fundo das barras de progresso) |
-| `primaria` | `#7163ba` | medido (menu lateral) |
-| `primaria-forte` | `#55479f` | medido (cartão de destaque) |
-| `primaria-escura` | `#5a5082` | medido (item activo do menu) |
-| `primaria-suave` | `#f1e8ff` | medido (separador activo) |
-| `rosa` | `#f1648f` | medido (cartão rosa); usado para o negativo |
-| `rosa-suave` | `#fde3ec` | ajustado para texto escuro legível |
-| `positivo` | `#16b53f` | medido (barra de progresso) |
-| `texto` | `#3c3755` | medido (título) |
-| `texto-suave` | `#625f78` | ajustado: o medido `#9998a0` não passa 4.5:1 |
-| `linha-forte` | `#8f8aa8` | ajustado: borda de campo com 3:1 sobre branco |
-| raios `controlo` / `cartao` / `barra` / `painel` | 12 / 24 / 32 / 40 px | medidos a olho na referência a 1200 px |
-| sombra `suave` | `0 12px 32px -14px rgb(60 55 85 / .28)` | aproximada da referência |
+| fundo | `#f2f2f2` (`--paper`) | `#1a181e` (`--ink`) |
+| painel | `#ffffff` | tinta com 6% de branco |
+| texto | `#1a181e` | `#ffffff` |
+| ação principal | `#1a181e` com texto branco | `#08f2b0` (`--mint`) com texto `#1a181e` |
+| destaque e foco | `#ff0b71` (`--pink`) | igual |
+| raios controlo / superfície / destaque | 8 / 10 / 14 px | igual |
+| fonte | Epilogue (`next/font`) | igual |
 
-`TODO: token em falta` — família de fonte (a referência usa uma sans geométrica não identificada; fica `system-ui`) e paleta do tema escuro.
+Os tons suaves e as linhas são misturas destas cores. Etiquetas do sistema de design mantêm a forma de pílula.
 
 ## Menu lateral
 

@@ -6,14 +6,13 @@
 @custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));
 
 /*
- * Paleta Setuptech (nov/2026): #FF0B71 #08F2B0 #1A181E #2D262D #FFFFFF; fundo, campo,
- * suave e linhas são tons claros derivados de #2D262D (aprovados pelo dono).
- * Ver docs/DESIGN.md, secção "Tokens". Valores marcados "ajustado" foram escurecidos
- * para cumprir contraste 4.5:1; os restantes são o pixel medido.
- * TODO: token em falta (família de fonte da referência não identificada; fica system-ui).
+ * Marca Setuptech, medida em setup.technology a 2026-12-02: --ink #1A181E, --paper #F2F2F2,
+ * --pink #FF0B71, --mint #08F2B0, --mint-hover #4ADE80, --white; fonte Epilogue (app/layout.tsx).
+ * Os tons suaves, linhas e superfícies escuras são misturas destas cores. Ver docs/DESIGN.md.
+ * "ajustado" = escurecido para cumprir contraste.
  */
 @theme {
-  --color-fundo: #dbd7dc; /* ajustado: um pouco mais escuro, a pedido do dono */
+  --color-fundo: #f2f2f2;
   --color-painel: #ffffff;
   --color-campo: #f4f2f5;
   --color-trilho: #e7e4e8;
@@ -22,7 +21,7 @@
   --color-primaria-escura: #2d262d;
   --color-primaria-suave: #ece9ed;
   --color-rosa: #ff0b71;
-  --color-rosa-suave: #ffe3ee; /* ajustado: fundo claro para texto escuro legível */
+  --color-rosa-suave: color-mix(in srgb, #ff0b71 12%, #ffffff);
   --color-positivo: #08f2b0;
   --color-texto: #1a181e;
   --color-texto-suave: #5c555d; /* ajustado: medido #9998a0 não passa 4.5:1 */
@@ -41,10 +40,11 @@
   --color-violeta: #d7a6e3;
   --color-arco: #b3a59d;
 
-  --radius-controlo: 0.75rem;
-  --radius-cartao: 1.5rem;
-  --radius-barra: 2rem;
-  --radius-painel: 2.5rem;
+  /* Raios do sistema de design: 8 controlos, 10 superfícies, 14 destaque. */
+  --radius-controlo: 0.5rem;
+  --radius-cartao: 0.625rem;
+  --radius-barra: 0.625rem;
+  --radius-painel: 0.875rem;
 
   --shadow-suave: 0 12px 32px -14px rgb(26 24 30 / 0.28);
 
@@ -66,30 +66,28 @@
 }
 
 /*
- * Modo escuro, como o dashboard escuro do HUROH (01-dashboard.png): base quase preta, brilhos
- * violeta, laranja e rosa por trás dos widgets. Rosa e verde ficam iguais.
- * Contrastes: texto 15:1 e texto-suave 7:1 sobre painel; branco sobre primária 5:1;
- * primária e linha-forte 3.5:1 sobre painel (anel de foco e bordas de campo).
+ * Modo escuro, como o topo de setup.technology: base na tinta da marca, ação principal em menta
+ * com texto escuro, rosa no destaque. Superfícies = tinta com um pouco de branco.
  */
 [data-tema="escuro"] {
   color-scheme: dark;
-  --color-fundo: #050507;
-  --color-painel: #131318;
-  --color-campo: #1c1c23;
-  --color-trilho: #26262f;
-  --color-primaria: #4263eb;
-  --color-primaria-forte: #3b5bdb;
-  --color-primaria-escura: #3b5bdb;
-  --color-primaria-suave: #1f2140;
-  --color-rosa-suave: #4a1530;
+  --color-fundo: #1a181e;
+  --color-painel: color-mix(in srgb, #1a181e 94%, #ffffff);
+  --color-campo: color-mix(in srgb, #1a181e 90%, #ffffff);
+  --color-trilho: color-mix(in srgb, #1a181e 85%, #ffffff);
+  --color-primaria: #08f2b0;
+  --color-primaria-forte: #4ade80;
+  --color-primaria-escura: #4ade80;
+  --color-primaria-suave: color-mix(in srgb, #08f2b0 16%, #1a181e);
+  --color-rosa-suave: color-mix(in srgb, #ff0b71 24%, #1a181e);
   --color-perigo: #ff7a7a;
   --color-perigo-suave: #3d1519;
-  --color-texto: #ececf1;
-  --color-texto-suave: #a09dab;
-  --color-linha: #2a2a33;
-  --color-linha-forte: #6d6a7a;
-  --color-barra: #09090c;
-  --color-creme: #08080c;
+  --color-texto: #ffffff;
+  --color-texto-suave: color-mix(in srgb, #ffffff 65%, #1a181e);
+  --color-linha: color-mix(in srgb, #ffffff 12%, #1a181e);
+  --color-linha-forte: color-mix(in srgb, #ffffff 45%, #1a181e);
+  --color-barra: #1a181e;
+  --color-creme: #1a181e;
   --color-pessego: #3b1f86;
   --color-laranja: #c2551f;
   --color-violeta: #4b3bd1;
@@ -173,7 +171,7 @@
   --ds-accent-ink: var(--color-primaria);
   --ds-focus-ring: var(--color-rosa);
 
-  --ds-font-sans: system-ui, sans-serif; /* TODO: token em falta (família de fonte) */
+  --ds-font-sans: var(--fonte-epilogue), system-ui, sans-serif;
 }
 :root[data-tema="escuro"] {
   --ds-plane: var(--color-fundo);
@@ -184,9 +182,9 @@
   --ds-overlay: rgb(0 0 0 / 0.7);
 
   --ds-text-1: var(--color-texto);
-  --ds-text-2: #c9cbe8; /* o --efeito-suave do projecto, escuro */
+  --ds-text-2: color-mix(in srgb, #ffffff 82%, #1a181e);
   --ds-text-3: var(--color-texto-suave);
-  --ds-text-on-accent: #ffffff;
+  --ds-text-on-accent: #1a181e;
 
   --ds-border: var(--color-linha);
   --ds-border-strong: var(--color-linha-forte);

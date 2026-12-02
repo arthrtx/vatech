@@ -27,7 +27,7 @@ export default function FuncionarioLinha({ user, ferias, onVer }: Props) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <p className="min-w-0 truncate font-semibold">{user.nome}</p>
-            <p className="inline-flex rounded-full bg-campo px-3 py-0.5 text-xs font-semibold text-texto ring-1 ring-linha-forte">{rotuloPapel(user)}</p>
+            <p className="inline-flex rounded-md bg-campo px-3 py-0.5 text-xs font-semibold text-texto ring-1 ring-linha-forte">{rotuloPapel(user)}</p>
             <p className="text-xs font-semibold text-texto-suave" data-testid="conta-id">ID {user.id}</p>
           </div>
           <p className="truncate text-sm text-texto-suave">{user.email}</p>

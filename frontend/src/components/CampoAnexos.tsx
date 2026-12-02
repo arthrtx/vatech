@@ -6,8 +6,8 @@ import { ACEITA, MAX_ANEXOS, tamanhoLegivel, validarFicheiro } from "@/lib/anexo
 import { botaoSec } from "./ui";
 
 const foco = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria";
-const linha = "flex items-center justify-between gap-3 rounded-full bg-campo py-2 pl-4 pr-2 text-sm";
-const remover = `shrink-0 rounded-full px-3 py-1 font-medium text-perigo hover:bg-perigo-suave ${foco}`;
+const linha = "flex items-center justify-between gap-3 rounded-md bg-campo py-2 pl-4 pr-2 text-sm";
+const remover = `shrink-0 rounded-md px-3 py-1 font-medium text-perigo hover:bg-perigo-suave ${foco}`;
 
 interface Props {
   /** Ficheiros escolhidos, ainda por enviar. */

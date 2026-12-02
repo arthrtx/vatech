@@ -12,7 +12,7 @@ const cores: Record<EstadoPedido, string> = {
 /** Estado do pedido em pílula. */
 export default function EtiquetaEstado({ estado, rotulo }: { estado: EstadoPedido; rotulo?: string }) {
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold ${cores[estado]}`}>
+    <span className={`inline-flex shrink-0 items-center rounded-md px-3 py-1 text-xs font-semibold ${cores[estado]}`}>
       {rotulo ?? estados[estado]}
     </span>
   );

@@ -183,9 +183,9 @@ function Conteudo() {
                 setTipo(f.valor);
                 setPagina(1);
               }}
-              className={`min-h-9 rounded-full border px-4 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria ${
+              className={`min-h-9 rounded-md border px-4 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria ${
                 tipo === f.valor
-                  ? "border-primaria bg-primaria text-white"
+                  ? "border-primaria bg-primaria text-on-accent"
                   : "border-linha-forte bg-painel text-texto hover:bg-primaria-suave"
               }`}
             >
@@ -216,7 +216,7 @@ function Conteudo() {
         <ul aria-label="Registo de atividade" className="flex flex-col gap-2">
           {dados.data.map((r) => (
             <li key={r.id} className={`${vidro} flex min-w-0 flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:gap-4`}>
-              <span className="w-fit shrink-0 rounded-full bg-primaria-suave px-3 py-0.5 text-xs font-semibold text-texto sm:w-24 sm:text-center">
+              <span className="w-fit shrink-0 rounded-md bg-primaria-suave px-3 py-0.5 text-xs font-semibold text-texto sm:w-24 sm:text-center">
                 {ROTULO_TIPO.get(r.tipo) ?? r.tipo}
               </span>
               <div className="min-w-0 flex-1">

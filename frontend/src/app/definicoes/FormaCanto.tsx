@@ -1,4 +1,4 @@
-const TONS = { rosa: "fill-rosa/25", violeta: "fill-violeta/35", pessego: "fill-pessego/60" } as const;
+const TONS = { rosa: "fill-rosa/25", violeta: "fill-positivo/25", pessego: "fill-rosa/15" } as const;
 
 /**
  * Mancha orgânica decorativa a sangrar num canto de um cartão bento.

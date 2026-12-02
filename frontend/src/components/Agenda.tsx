@@ -42,7 +42,7 @@ import { mensagemEnvio } from "@/lib/rotulos";
 import Seletor from "./Seletor";
 
 const botaoSeta =
-  "flex h-9 w-9 items-center justify-center rounded-full border border-linha-forte bg-painel text-texto transition hover:bg-primaria-suave focus-visible:outline-2 focus-visible:outline-offset-2";
+  "flex h-9 w-9 items-center justify-center rounded-md border border-linha-forte bg-painel text-texto transition hover:bg-primaria-suave focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const diasSemana = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
@@ -359,11 +359,11 @@ export default function Agenda({
                   <button
                     type="button"
                     onClick={(e) => abrir(e, { iso: a.data })}
-                    className={`flex w-full items-center gap-3 rounded-full px-3 py-1.5 text-left text-sm hover:bg-campo ${focoCls}`}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm hover:bg-campo ${focoCls}`}
                   >
                     <span className="w-12 shrink-0 font-medium tabular-nums">{curta(a.data)}</span>
                     <span className="min-w-0 flex-1 truncate">Aniversário de {a.user.nome}</span>
-                    <span className="shrink-0 rounded-full bg-rosa-suave px-2 text-[0.6875rem] leading-5 text-texto">Aniversário</span>
+                    <span className="shrink-0 rounded-md bg-rosa-suave px-2 text-[0.6875rem] leading-5 text-texto">Aniversário</span>
                   </button>
                 </li>
               ))}
@@ -372,11 +372,11 @@ export default function Agenda({
                   <button
                     type="button"
                     onClick={(e) => abrir(e, { iso: d.iso })}
-                    className={`flex w-full items-center gap-3 rounded-full px-3 py-1.5 text-left text-sm hover:bg-campo ${focoCls}`}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm hover:bg-campo ${focoCls}`}
                   >
                     <span className="w-12 shrink-0 font-medium tabular-nums">{curta(d.iso)}</span>
                     <span className="min-w-0 flex-1 truncate">{d.nome}</span>
-                    <span className={`shrink-0 rounded-full px-2 text-[0.6875rem] leading-5 ${pilulaData[d.tipo]}`}>
+                    <span className={`shrink-0 rounded-md px-2 text-[0.6875rem] leading-5 ${pilulaData[d.tipo]}`}>
                       {d.tipo === "feriado" ? "Feriado" : d.tipo === "municipal" ? "Municipal" : d.tipo === "ponte" ? "Ponte" : "Comemorativa"}
                     </span>
                   </button>
@@ -419,22 +419,22 @@ export default function Agenda({
                   {diasSemana[i]}.
                 </span>
                 <span
-                  className={`flex h-11 w-11 items-center justify-center rounded-full text-2xl tabular-nums ${
-                    eHoje ? "bg-primaria font-semibold text-white" : "text-texto"
+                  className={`flex h-11 w-11 items-center justify-center rounded-md text-2xl tabular-nums ${
+                    eHoje ? "bg-primaria font-semibold text-on-accent" : "text-texto"
                   }`}
                 >
                   {Number(iso.slice(8, 10))}
                 </span>
                 <span className="text-xs text-texto-suave">{n === 0 ? "livre" : `${n} fora`}</span>
                 {compromissosDoDia(iso).length > 0 && (
-                  <span className="rounded-full bg-primaria-suave px-2 text-[0.6875rem] font-medium leading-5 text-texto">
+                  <span className="rounded-md bg-primaria-suave px-2 text-[0.6875rem] font-medium leading-5 text-texto">
                     {compromissosDoDia(iso).length} na agenda
                   </span>
                 )}
                 {aniversariosDoDia(iso).length > 0 && (
                   <span
                     aria-hidden="true"
-                    className="max-w-full truncate rounded-full bg-rosa-suave px-2 text-[0.6875rem] font-medium leading-5 text-texto"
+                    className="max-w-full truncate rounded-md bg-rosa-suave px-2 text-[0.6875rem] font-medium leading-5 text-texto"
                   >
                     Aniversário de {aniversariosDoDia(iso)[0]}
                     {aniversariosDoDia(iso).length > 1 && ` +${aniversariosDoDia(iso).length - 1}`}
@@ -443,7 +443,7 @@ export default function Agenda({
                 {especiais[0] && (
                   <span
                     aria-hidden="true"
-                    className={`max-w-full truncate rounded-full px-2 text-[0.6875rem] font-medium leading-5 ${pilulaData[especiais[0].tipo]}`}
+                    className={`max-w-full truncate rounded-md px-2 text-[0.6875rem] font-medium leading-5 ${pilulaData[especiais[0].tipo]}`}
                   >
                     {especiais[0].nome}
                   </span>
@@ -574,7 +574,7 @@ export default function Agenda({
                     )}
                   </section>
                   {especiaisDe(sel.iso).map((d) => (
-                    <p key={d.nome} className={`self-start rounded-full px-4 py-2 text-sm ${pilulaData[d.tipo]}`}>
+                    <p key={d.nome} className={`self-start rounded-md px-4 py-2 text-sm ${pilulaData[d.tipo]}`}>
                       <span className="font-semibold">{rotuloData(d)}</span> · {d.nome}
                       {d.tipo === "feriado" && " · dia de descanso obrigatório"}
                       {d.tipo === "ponte" && " · ponte da empresa"}
@@ -582,17 +582,17 @@ export default function Agenda({
                     </p>
                   ))}
                   {aniversariosDoDia(sel.iso).map((nome) => (
-                    <p key={nome} className="self-start rounded-full bg-rosa-suave px-4 py-2 text-sm text-texto">
+                    <p key={nome} className="self-start rounded-md bg-rosa-suave px-4 py-2 text-sm text-texto">
                       <span className="font-semibold">Aniversário</span> · Aniversário de {nome}
                     </p>
                   ))}
                   {sobreposicaoSel && (
-                    <p className="rounded-full bg-rosa-suave px-4 py-2 text-sm font-medium text-texto">
+                    <p className="rounded-md bg-rosa-suave px-4 py-2 text-sm font-medium text-texto">
                       Sobreposição: mais de uma pessoa fora neste dia.
                     </p>
                   )}
                   {estagiosSel.length > 0 && (
-                    <p className="self-start rounded-full border border-linha-forte px-4 py-2 text-sm text-texto">
+                    <p className="self-start rounded-md border border-linha-forte px-4 py-2 text-sm text-texto">
                       <span className="font-semibold">Estágio</span> · {estagiosSel.map((e) => (admin ? e.nome : "em curso")).join(", ")}
                     </p>
                   )}
@@ -643,7 +643,7 @@ export default function Agenda({
                                   <span className="text-base">
                                     <span className="font-semibold">{nomeDe(p, nomeProprio)}</span>
                                     <span> · {descricao(p)} · </span>
-                                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${pilulaEstado[p.estado]}`}>
+                                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${pilulaEstado[p.estado]}`}>
                                       {rotuloEstado(p)}
                                     </span>
                                   </span>

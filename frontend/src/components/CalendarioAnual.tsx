@@ -23,7 +23,7 @@ import { botao, botaoSec, erro as erroCls } from "./ui";
 const foco = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria focus-visible:ring-offset-1";
 const botaoAno = `${botaoSec} min-h-9 px-3 py-1`;
 const botaoSeta =
-  "flex h-10 w-10 items-center justify-center rounded-full bg-painel/70 text-texto shadow-suave ring-1 ring-white/70 transition hover:bg-primaria-suave focus-visible:outline-2 focus-visible:outline-offset-2 dark:ring-white/10";
+  "flex h-10 w-10 items-center justify-center rounded-md bg-painel/70 text-texto shadow-suave ring-1 ring-white/70 transition hover:bg-primaria-suave focus-visible:outline-2 focus-visible:outline-offset-2 dark:ring-white/10";
 
 const rotulosData: Record<TipoData, string> = {
   feriado: "Feriado nacional",
@@ -306,7 +306,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
           <button type="button" className={botaoSeta} aria-label="Ano anterior" title="Ano anterior" onClick={() => aoMudarAno(ano - 1)}>
             <IconeSeta direcao="esquerda" className="h-5 w-5" />
           </button>
-          <p className="min-w-24 rounded-full bg-painel/70 px-5 py-2 text-center text-lg font-semibold tabular-nums shadow-suave ring-1 ring-white/70 dark:ring-white/10" aria-live="polite">
+          <p className="min-w-24 rounded-md bg-painel/70 px-5 py-2 text-center text-lg font-semibold tabular-nums shadow-suave ring-1 ring-white/70 dark:ring-white/10" aria-live="polite">
             {ano}
           </p>
           <button type="button" className={botaoSeta} aria-label="Ano seguinte" title="Ano seguinte" onClick={() => aoMudarAno(ano + 1)}>
@@ -386,7 +386,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
                       <th
                         scope="rowgroup"
                         rowSpan={nLinhas}
-                        className="border border-primaria bg-primaria px-2 text-left align-middle text-xs font-semibold uppercase text-white"
+                        className="border border-primaria bg-primaria px-2 text-left align-middle text-xs font-semibold uppercase text-on-accent"
                       >
                         {nome}
                       </th>
@@ -414,7 +414,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
                                 if (simulacao) aoDestacarDia?.(iso);
                               }}
                               className={`flex h-9 w-full flex-col items-center justify-center leading-none ${foco} ${
-                                iso === hoje ? "bg-primaria text-white" : "text-texto hover:bg-primaria-suave"
+                                iso === hoje ? "bg-primaria text-on-accent" : "text-texto hover:bg-primaria-suave"
                               } ${comemorativa ? "underline decoration-dotted underline-offset-2" : ""} ${aberto === iso || (!!simulacao && diaDestaque === iso) ? "ring-2 ring-inset ring-primaria" : ""} ${naSimulacao(iso) && iso !== hoje ? "bg-primaria-suave font-semibold" : ""}`}
                             >
                               <span className="text-sm font-semibold tabular-nums">{Number(iso.slice(8, 10))}</span>
@@ -721,7 +721,7 @@ export default function CalendarioAnual({ ano, aoMudarAno, aCarregar = false, pe
               aria-label="Fechar"
               title="Fechar"
               onClick={fecharCaixa}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg leading-none text-texto hover:bg-primaria-suave ${foco}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-lg leading-none text-texto hover:bg-primaria-suave ${foco}`}
             >
               <span aria-hidden="true">×</span>
             </button>

@@ -19,7 +19,7 @@ export interface DiaSim {
 
 export const rotuloData = { feriado: "Feriado", municipal: "Feriado municipal", comemorativa: "Data comemorativa", ponte: "Ponte" } as const;
 
-const chip = "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-texto";
+const chip = "inline-flex max-w-full items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-texto";
 const cor = { feriado: "bg-rosa-suave", municipal: "bg-rosa-suave", comemorativa: "bg-campo", ponte: "bg-laranja/30" } as const;
 
 /** O que já existe num dia, em chips: fim de semana, datas especiais, aniversários e pedidos de outras pessoas. */

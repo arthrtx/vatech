@@ -57,7 +57,7 @@ export default function PresencaAtrasada({ min, onRegistado, onCancelar }: Props
         type="button"
         onClick={onCancelar}
         aria-label="Fechar"
-        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-painel text-texto ring-1 ring-linha-forte hover:bg-primaria-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria"
+        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-md bg-painel text-texto ring-1 ring-linha-forte hover:bg-primaria-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-primaria"
       >
         <IconeFechar className="h-4 w-4" />
       </button>
