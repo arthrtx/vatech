@@ -78,7 +78,7 @@ export default function CampoAnexos({ novos, onNovos, guardados = [], onRemoverG
             Anexar ficheiros
           </button>
           <p className="text-sm text-texto-suave">
-            Imagens, PDF, Word, Excel ou texto. Até {MAX_ANEXOS} ficheiros de 5 MB. Também podes arrastar para aqui.
+            Imagens, PDF, Word, Excel ou texto. Até {MAX_ANEXOS} ficheiros de 5 MB. Também pode arrastar para aqui.
           </p>
         </div>
         {total > 0 && (

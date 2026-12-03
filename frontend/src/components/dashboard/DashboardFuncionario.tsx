@@ -37,12 +37,12 @@ export default function DashboardFuncionario({ user }: { user: User }) {
         hoje={hoje}
         resumo={
           n === null ? (
-            "Os teus pedidos e a tua próxima ausência."
+            "Os seus pedidos e a sua próxima ausência."
           ) : n.pendente === 0 ? (
-            "Não tens pedidos à espera de resposta."
+            "Não tem pedidos à espera de resposta."
           ) : (
             <>
-              Tens <strong>{n.pendente}</strong> {n.pendente === 1 ? "pedido" : "pedidos"} à espera de resposta.
+              Tem <strong>{n.pendente}</strong> {n.pendente === 1 ? "pedido" : "pedidos"} à espera de resposta.
             </>
           )
         }

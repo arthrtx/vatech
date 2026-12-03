@@ -118,7 +118,7 @@ export function CartaoPresenca() {
           ) : presenca ? (
             "Fora."
           ) : (
-            "Ainda não marcaste a entrada de hoje."
+            "Ainda não marcou a entrada de hoje."
           )}
         </p>
         {periodos.length > 0 && (
@@ -189,7 +189,7 @@ export default function DashboardEstagiario({ user }: { user: User }) {
               {fim ? ` até ${dataPt(fim)}` : ""}.
             </>
           ) : (
-            "Marca a tua presença e consulta os teus pedidos."
+            "Marque a sua presença e consulte os seus pedidos."
           )
         }
         acoes={
@@ -208,7 +208,7 @@ export default function DashboardEstagiario({ user }: { user: User }) {
       {temPermissao(user, "marcar_presenca") && <CartaoPresenca />}
       {!inicio && !fim && (
         <p className="text-sm text-text-2">
-          Define as datas do teu estágio nas{" "}
+          Defina as datas do seu estágio nas{" "}
           <Link href="/definicoes" className="text-accent-ink underline">
             Definições
           </Link>

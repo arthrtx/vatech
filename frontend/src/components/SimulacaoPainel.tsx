@@ -247,7 +247,7 @@ export default function SimulacaoPainel({ simulacao: s, intervalo, aoMudarInterv
           <h3 className="text-sm font-semibold">Dia a dia</h3>
           {(intervalo.de < de || intervalo.ate > ate) && <p className="text-sm text-texto-suave">Dia a dia, só os dias de {ano}.</p>}
           {dias.length > 0 && <SimulacaoDias dias={dias} destaque={destaque} aoDestacar={aoDestacar} />}
-          <p className="text-xs text-texto-suave">Escolhe um dia para ver o detalhe. Com as teclas de seta passas de um dia ao outro e Esc limpa o destaque.</p>
+          <p className="text-xs text-texto-suave">Escolha um dia para ver o detalhe. Com as teclas de seta passa de um dia ao outro e Esc limpa o destaque.</p>
         </div>
 
         <p className="text-xs text-texto-suave">É só uma pré-visualização: nada é guardado. Os compromissos não estão incluídos: o calendário anual não os carrega.</p>

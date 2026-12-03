@@ -624,7 +624,7 @@ export default function Agenda({
                     </div>
                   ) : doDiaSel.length === 0 ? (
                     <p className="rounded-cartao bg-campo p-6 text-texto-suave">
-                      Ninguém está fora neste dia. Escolhe outro dia na semana.
+                      Ninguém está fora neste dia. Escolha outro dia na semana.
                     </p>
                   ) : (
                     <ul className="flex flex-col gap-3">
@@ -673,7 +673,7 @@ export default function Agenda({
               )}
             </section>
           ) : (
-            <p className="rounded-cartao bg-campo p-6 text-texto-suave">Escolhe um dia na semana para ver quem está fora.</p>
+            <p className="rounded-cartao bg-campo p-6 text-texto-suave">Escolha um dia na semana para ver quem está fora.</p>
           )}
         </div>
       </div>

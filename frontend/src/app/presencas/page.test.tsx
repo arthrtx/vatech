@@ -149,7 +149,7 @@ describe("Horário (só leitura)", () => {
   it("mostra o horário da pessoa, sem campos editáveis", async () => {
     getHorario.mockResolvedValue({ empresa: H0, meu: { entrada: "09:30", saida: "18:30", almoco_inicio: "13:00", almoco_min: 90 } });
     render(<PresencasPage />);
-    expect(await screen.findByText("O teu horário: 09:30 às 18:30, almoço das 13:00 às 14:30")).toBeTruthy();
+    expect(await screen.findByText("O seu horário: 09:30 às 18:30, almoço das 13:00 às 14:30")).toBeTruthy();
     expect(screen.getByText("O tempo de almoço não conta para o total.")).toBeTruthy();
     expect(screen.queryByLabelText("Entrada")).toBeNull();
     expect(screen.queryByRole("link", { name: "Alterar nas Definições" })).toBeNull();
@@ -157,7 +157,7 @@ describe("Horário (só leitura)", () => {
 
   it("horário da empresa por omissão", async () => {
     render(<PresencasPage />);
-    expect(await screen.findByText("O teu horário: 08:00 às 17:00, almoço das 12:00 às 13:00")).toBeTruthy();
+    expect(await screen.findByText("O seu horário: 08:00 às 17:00, almoço das 12:00 às 13:00")).toBeTruthy();
   });
 
   it("o admin vê o link para as Definições", async () => {
