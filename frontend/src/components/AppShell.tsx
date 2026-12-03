@@ -194,7 +194,7 @@ export default function AppShell({
         }
         topbar={
           <Topbar
-            className="lg:min-h-[4.0625rem] lg:py-1.5"
+            className="max-sm:gap-1 max-sm:px-2 lg:min-h-[4.0625rem] lg:py-1.5"
             leading={
               <MobileNav label="Menu" footer={botaoSair}>
                 {marca}
@@ -231,7 +231,7 @@ export default function AppShell({
                   {escuro ? <IconeSol className="size-4" /> : <IconeLua className="size-4" />}
                 </button>
                 <UserMenu
-                  className="lg:min-h-touch-comfort lg:[&>img]:size-10 lg:[&>span:first-child]:size-10 lg:[&_.text-sm]:text-md lg:[&_.text-2xs]:text-xs"
+                  className="max-sm:[&>svg]:hidden lg:min-h-touch-comfort lg:[&>img]:size-10 lg:[&>span:first-child]:size-10 lg:[&_.text-sm]:text-md lg:[&_.text-2xs]:text-xs"
                   name={primeiroNome(user.nome)}
                   email={user.email}
                   avatarUrl={user.avatar_url ?? undefined}
@@ -244,7 +244,7 @@ export default function AppShell({
             }
           >
             {pagina && IconePagina && (
-              <p className="flex min-w-0 items-center gap-2 text-lg font-semibold text-text-1">
+              <p className="flex min-w-0 items-center gap-2 text-lg font-semibold text-text-1 max-sm:text-md">
                 <IconePagina className="hidden size-5 shrink-0 text-text-2 sm:block lg:size-6" />
                 <span className="truncate">{pagina.texto}</span>
               </p>

@@ -42,18 +42,9 @@ if errorlevel 1 (
   if errorlevel 1 (
     echo [aviso] Docker Desktop nao esta a correr - a saltar a base de dados.
   ) else (
-    rem O Docker nao le o disco D: neste PC (bind mounts vazios): a API corre a partir de uma copia em C:.
-    rem Sem /MIR: preserva vendor/ e .env da copia. O web nao e preciso na API.
-    set "API_DIR=%USERPROFILE%\vatech-api"
-    echo A copiar a API para %API_DIR% ...
-    robocopy "%~dp0." "%API_DIR%" /E /XD node_modules .next .git frontend /XF *.log /NFL /NDL /NJH /NJS /NP >nul
-    if errorlevel 8 (
-      echo [erro] falhou a copia para %API_DIR% - a saltar a API.
-    ) else (
-      pushd "%API_DIR%"
-      docker compose up -d --build mysql api
-      popd
-    )
+    rem A API corre da propria pasta do projeto: alteracoes em backend/ chegam ao contentor.
+    docker compose up -d --build mysql api
+    if errorlevel 1 echo [erro] a API nao subiu - ver a mensagem do Docker acima.
   )
 )
 
