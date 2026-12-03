@@ -8,9 +8,15 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /** Idempotente: corre a cada arranque do container. Password de dev, nunca em producao. */
+    /** Idempotente: corre a cada arranque do container. Contas com password de dev: só em local e testing. */
     public function run(): void
     {
+        if (! app()->environment('local', 'testing')) {
+            $this->command?->warn('Fora de local/testing: contas de teste não criadas. Use o ProducaoSeeder.');
+
+            return;
+        }
+
         $empresa = Empresa::firstOrCreate(['nome' => 'Empresa Demo']);
 
         User::firstOrCreate(
