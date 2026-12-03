@@ -29,7 +29,7 @@ export default function HorarioAlmoco() {
           ? "A carregar o horário..."
           : meu === null
             ? "Horário indisponível."
-            : `O teu horário: ${meu.entrada} às ${meu.saida}, ${textoAlmoco(meu.almoco_inicio, meu.almoco_min)}`}
+            : `O seu horário: ${meu.entrada} às ${meu.saida}, ${textoAlmoco(meu.almoco_inicio, meu.almoco_min)}`}
       </p>
       <p className="text-texto-suave">O tempo de almoço não conta para o total.</p>
       {user?.papel === "admin" && (

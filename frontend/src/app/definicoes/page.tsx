@@ -815,7 +815,7 @@ function Conteudo() {
               Aparência
             </h2>
             <p className="text-sm text-texto-suave">
-              Claro, escuro ou igual ao sistema. Também podes trocar no botão da lua, ao lado da pesquisa.
+              Claro, escuro ou igual ao sistema. Também pode trocar no botão da lua, ao lado da pesquisa.
             </p>
           </div>
           <EscolhaTema />
@@ -827,7 +827,7 @@ function Conteudo() {
               Localidade
             </h2>
             <p className="text-sm text-texto-suave">
-              Escolhe o concelho para a Agenda mostrar o feriado municipal. Fica guardado neste navegador.
+              Escolha o concelho para a Agenda mostrar o feriado municipal. Fica guardado neste navegador.
             </p>
           </div>
           <EscolhaLocalidade />
