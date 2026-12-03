@@ -18,7 +18,7 @@ para ler o schema e os modelos quando a revisão o exigir.
 
 ## Passos
 
-1. Lê `REVIEW.md` (os critérios) e as convenções do projeto, que vivem em `.ai/guidelines/`, `.claude/rules/` e `docs/ARCHITECTURE.md`. Se as alterações tocarem em interface, lê também `docs/DESIGN.md`.
+1. Lê as convenções do projeto, que vivem em `.ai/guidelines/` e `.claude/rules/`, e as decisões em `docs/DECISIONS.md`. Se as alterações tocarem na API, lê `docs/API-CONTRATO.md`. Se as alterações tocarem em interface, lê também `docs/DESIGN.md`.
 
 O `CLAUDE.md` serve para consultar — é onde o Boost junta as guidelines. Nunca o edites: é regenerado a cada `boost:install`.
 
@@ -42,7 +42,7 @@ gh issue view <numero>
 
 Precisas dos critérios de aceitação para avaliar a prioridade nº 1. Se não o encontrares, di-lo e revê as restantes prioridades.
 
-4. Revê segundo as prioridades e o formato do `REVIEW.md`.
+4. Revê por esta ordem de prioridade: (1) critérios de aceitação do issue; (2) bugs e segurança; (3) convenções do projeto e sistema de design. No relatório, lista cada achado com ficheiro e linha, o problema e a sugestão, do mais grave para o menos grave, e termina com «aprovado» ou «não aprovado».
 
 ## Específico de Laravel — verificar sempre (saltar se o projeto não for Laravel)
 

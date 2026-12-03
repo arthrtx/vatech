@@ -1,7 +1,7 @@
 ---
 paths:
-  - "database/migrations/**/*.php"
-  - "app/Models/**/*.php"
+  - "backend/database/migrations/**/*.php"
+  - "backend/app/Models/**/*.php"
 ---
 
 # Regras de base de dados
@@ -29,6 +29,6 @@ paths:
 
 ## Antes de escrever
 
-Ler `docs/ARCHITECTURE.md` para o modelo de dados atual. Se o Laravel Boost
+Ler as migrações e os modelos para o modelo de dados atual. Se o Laravel Boost
 estiver disponível, usar as suas ferramentas para ler o schema real em vez de
 o inferir.
