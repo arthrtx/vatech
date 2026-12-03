@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { erro as erroCls } from "@/components/ui";
 
 export const metadata = { title: "Termos e Condições" };
 
@@ -43,7 +42,7 @@ const secoes: { titulo: string; texto: string[] }[] = [
   },
   {
     titulo: "7. Contacto",
-    texto: ["TODO: contacto em falta"],
+    texto: ["Para questões sobre estes termos ou sobre os seus dados pessoais, escreva para info@setuptech.pt."],
   },
 ];
 
@@ -52,9 +51,6 @@ export default function TermosPage() {
     <main className="flex min-h-screen justify-center bg-fundo p-4">
       <article className="flex w-full max-w-2xl flex-col gap-6 rounded-cartao bg-painel p-8 shadow-suave">
         <h1 className="text-2xl font-semibold">Termos e Condições</h1>
-        <p role="note" className={erroCls}>
-          Texto genérico, a rever antes de ser considerado definitivo.
-        </p>
         {secoes.map((s) => (
           <section key={s.titulo} className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{s.titulo}</h2>
